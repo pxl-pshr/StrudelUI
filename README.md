@@ -194,7 +194,7 @@ A weekly GitHub Action opens a pull request when a newer release is out; merge i
 | `.github/workflows/` | the tests on every push; the weekly Strudel update pull request |
 | `docs/` | the screenshot |
 | `og.png` | the image link previews show (chat apps, social sites) |
-| `vendor/strudel-repl/` | Strudel's editor and audio engine, [@strudel/repl](https://www.npmjs.com/package/@strudel/repl) 1.3.0, unmodified |
+| `vendor/strudel-repl/` | Strudel's editor and audio engine, [@strudel/repl](https://www.npmjs.com/package/@strudel/repl) 1.4.0, unmodified |
 
 ## License
 

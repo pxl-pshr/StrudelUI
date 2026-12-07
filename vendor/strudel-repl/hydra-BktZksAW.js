@@ -1,4 +1,4 @@
-import { g as r, P as f, Q as g, R as m, S as i } from "./index-1NNF4L0p.js";
+import { g as r, o as f, q as g, t as u, u as i } from "./index-BLT7Ytir.js";
 let t, a;
 async function p(e = {}) {
   if (t && JSON.stringify(t) !== JSON.stringify(e) && document.getElementById("hydra-canvas")?.remove(), t = e, !document.getElementById("hydra-canvas")) {
@@ -6,13 +6,13 @@ async function p(e = {}) {
       src: c = "https://unpkg.com/hydra-synth",
       feedStrudel: d = !1,
       contextType: l = "webgl",
-      pixelRatio: y = 1,
-      pixelated: o = !0,
+      pixelRatio: o = 1,
+      pixelated: y = !0,
       ...s
     } = {
       detectAudio: !1,
       ...e
-    }, { canvas: h } = r("hydra-canvas", { contextType: l, pixelRatio: y, pixelated: o });
+    }, { canvas: h } = r("hydra-canvas", { contextType: l, pixelRatio: o, pixelated: y });
     if (s.canvas = h, await import(
       /* @vite-ignore */
       c
@@ -26,7 +26,7 @@ async function p(e = {}) {
 function v() {
   a && a.hush(), globalThis.s0?.clear(), document.getElementById("hydra-canvas")?.remove(), globalThis.speed = f, globalThis.shape = g;
 }
-const x = (e) => () => m(e).queryArc(i(), i())[0].value;
+const x = (e) => () => u(e).queryArc(i(), i())[0].value;
 export {
   x as H,
   v as clearHydra,

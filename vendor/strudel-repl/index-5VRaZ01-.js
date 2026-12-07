@@ -1,5 +1,5 @@
-import { T as te, U as ne, V as I, W as b, X as re, Y as fe, Z as Q, $ as ue, S as me, a0 as F, a1 as X, R as Ee, a2 as pe, a3 as be, a4 as ie, a5 as se } from "./index-1NNF4L0p.js";
-class N {
+import { B as he, A as w, P as X, C as Z, E as fe, G as ee, H as te, I as ue, J as me, K as pe, u as Ee, T as F, L as W, t as be, M as ge, N as Ne, O as ne, Q as re } from "./index-BLT7Ytir.js";
+class y {
   /**
    * Creates a new `EventEmitter`object.
    *
@@ -53,10 +53,10 @@ class N {
    * @throws {TypeError} The `callback` parameter must be a function.
    */
   addListener(e, t, n = {}) {
-    if (typeof e == "string" && e.length < 1 || e instanceof String && e.length < 1 || typeof e != "string" && !(e instanceof String) && e !== N.ANY_EVENT)
+    if (typeof e == "string" && e.length < 1 || e instanceof String && e.length < 1 || typeof e != "string" && !(e instanceof String) && e !== y.ANY_EVENT)
       throw new TypeError("The 'event' parameter must be a string or EventEmitter.ANY_EVENT.");
     if (typeof t != "function") throw new TypeError("The callback must be a function.");
-    const r = new Z(e, this, t, n);
+    const r = new q(e, this, t, n);
     return this.eventMap[e] || (this.eventMap[e] = []), n.prepend ? this.eventMap[e].unshift(r) : this.eventMap[e].push(r), r;
   }
   /**
@@ -115,7 +115,7 @@ class N {
    * @returns {boolean}
    */
   hasListener(e, t) {
-    return e === void 0 ? this.eventMap[N.ANY_EVENT] && this.eventMap[N.ANY_EVENT].length > 0 ? !0 : Object.entries(this.eventMap).some(([, n]) => n.length > 0) : this.eventMap[e] && this.eventMap[e].length > 0 ? t instanceof Z ? this.eventMap[e].filter((r) => r === t).length > 0 : typeof t == "function" ? this.eventMap[e].filter((r) => r.callback === t).length > 0 : t == null : !1;
+    return e === void 0 ? this.eventMap[y.ANY_EVENT] && this.eventMap[y.ANY_EVENT].length > 0 ? !0 : Object.entries(this.eventMap).some(([, n]) => n.length > 0) : this.eventMap[e] && this.eventMap[e].length > 0 ? t instanceof q ? this.eventMap[e].filter((r) => r === t).length > 0 : typeof t == "function" ? this.eventMap[e].filter((r) => r.callback === t).length > 0 : t == null : !1;
   }
   /**
    * An array of all the unique event names for which the emitter has at least one registered
@@ -228,11 +228,11 @@ class N {
     if (typeof e != "string" && !(e instanceof String))
       throw new TypeError("The 'event' parameter must be a string.");
     if (this.eventsSuspended) return;
-    let n = [], r = this.eventMap[N.ANY_EVENT] || [];
-    return this.eventMap[e] && (r = r.concat(this.eventMap[e])), r.forEach((s) => {
-      if (s.suspended) return;
+    let n = [], r = this.eventMap[y.ANY_EVENT] || [];
+    return this.eventMap[e] && (r = r.concat(this.eventMap[e])), r.forEach((i) => {
+      if (i.suspended) return;
       let c = [...t];
-      Array.isArray(s.arguments) && (c = c.concat(s.arguments)), s.remaining > 0 && (n.push(s.callback.apply(s.context, c)), s.count++), --s.remaining < 1 && s.remove();
+      Array.isArray(i.arguments) && (c = c.concat(i.arguments)), i.remaining > 0 && (n.push(i.callback.apply(i.context, c)), i.count++), --i.remaining < 1 && i.remove();
     }), n;
   }
   /**
@@ -259,7 +259,7 @@ class N {
       return;
     } else if (!this.eventMap[e])
       return;
-    let r = this.eventMap[e].filter((s) => t && s.callback !== t || n.remaining && n.remaining !== s.remaining || n.context && n.context !== s.context);
+    let r = this.eventMap[e].filter((i) => t && i.callback !== t || n.remaining && n.remaining !== i.remaining || n.context && n.context !== i.context);
     r.length ? this.eventMap[e] = r : delete this.eventMap[e];
   }
   /**
@@ -280,10 +280,10 @@ class N {
    */
   async waitFor(e, t = {}) {
     return t.duration = parseInt(t.duration), (isNaN(t.duration) || t.duration <= 0) && (t.duration = 1 / 0), new Promise((n, r) => {
-      let s, c = this.addListener(e, () => {
-        clearTimeout(s), n();
+      let i, c = this.addListener(e, () => {
+        clearTimeout(i), n();
       }, { remaining: 1 });
-      t.duration !== 1 / 0 && (s = setTimeout(() => {
+      t.duration !== 1 / 0 && (i = setTimeout(() => {
         c.remove(), r("The duration expired before the event was emitted.");
       }, t.duration));
     });
@@ -302,7 +302,7 @@ class N {
     return Object.keys(this.eventMap).length;
   }
 }
-class Z {
+class q {
   /**
    * Creates a new `Listener` object
    *
@@ -325,7 +325,7 @@ class Z {
    * @throws {TypeError} The `callback` must be a function.
    */
   constructor(e, t, n, r = {}) {
-    if (typeof e != "string" && !(e instanceof String) && e !== N.ANY_EVENT)
+    if (typeof e != "string" && !(e instanceof String) && e !== y.ANY_EVENT)
       throw new TypeError("The 'event' parameter must be a string or EventEmitter.ANY_EVENT.");
     if (!t)
       throw new ReferenceError("The 'target' parameter is mandatory.");
@@ -357,7 +357,7 @@ class Z {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class a {
+class s {
   /**
    * @enum {Object.<string, number>}
    * @readonly
@@ -368,7 +368,7 @@ class a {
   static get MIDI_CHANNEL_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_CHANNEL_MESSAGES enum has been deprecated. Use the Enumerations.CHANNEL_MESSAGES enum instead."
-    ), a.CHANNEL_MESSAGES;
+    ), s.CHANNEL_MESSAGES;
   }
   /**
    * Enumeration of all MIDI channel message names and their associated 4-bit numerical value:
@@ -471,7 +471,7 @@ class a {
   static get MIDI_CHANNEL_MODE_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_CHANNEL_MODE_MESSAGES enum has been deprecated. Use the Enumerations.CHANNEL_MODE_MESSAGES enum instead."
-    ), a.CHANNEL_MODE_MESSAGES;
+    ), s.CHANNEL_MODE_MESSAGES;
   }
   /**
    * @enum {Object.<string, number>}
@@ -1550,7 +1550,7 @@ class a {
   static get MIDI_REGISTERED_PARAMETERS() {
     return this.validation && console.warn(
       "The MIDI_REGISTERED_PARAMETERS enum has been deprecated. Use the Enumerations.REGISTERED_PARAMETERS enum instead."
-    ), a.MIDI_REGISTERED_PARAMETERS;
+    ), s.MIDI_REGISTERED_PARAMETERS;
   }
   /**
    * Enumeration of all valid MIDI system messages and matching numerical values. This library also
@@ -1646,7 +1646,7 @@ class a {
   static get MIDI_SYSTEM_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_SYSTEM_MESSAGES enum has been deprecated. Use the Enumerations.SYSTEM_MESSAGES enum instead."
-    ), a.SYSTEM_MESSAGES;
+    ), s.SYSTEM_MESSAGES;
   }
   /**
    * Array of channel-specific event names that can be listened for. This includes channel mode
@@ -1715,7 +1715,7 @@ class a {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class y {
+class S {
   /**
    * Creates a `Note` object.
    *
@@ -1754,7 +1754,7 @@ class y {
    * @throws {RangeError} Invalid release value
    */
   constructor(e, t = {}) {
-    this.duration = l.defaults.note.duration, this.attack = l.defaults.note.attack, this.release = l.defaults.note.release, t.duration != null && (this.duration = t.duration), t.attack != null && (this.attack = t.attack), t.rawAttack != null && (this.attack = o.from7bitToFloat(t.rawAttack)), t.release != null && (this.release = t.release), t.rawRelease != null && (this.release = o.from7bitToFloat(t.rawRelease)), Number.isInteger(e) ? this.identifier = o.toNoteIdentifier(e) : this.identifier = e;
+    this.duration = o.defaults.note.duration, this.attack = o.defaults.note.attack, this.release = o.defaults.note.release, t.duration != null && (this.duration = t.duration), t.attack != null && (this.attack = t.attack), t.rawAttack != null && (this.attack = l.from7bitToFloat(t.rawAttack)), t.release != null && (this.release = t.release), t.rawRelease != null && (this.release = l.from7bitToFloat(t.rawRelease)), Number.isInteger(e) ? this.identifier = l.toNoteIdentifier(e) : this.identifier = e;
   }
   /**
    * The name, optional accidental and octave of the note, as a string.
@@ -1765,8 +1765,8 @@ class y {
     return this._name + (this._accidental || "") + this._octave;
   }
   set identifier(e) {
-    const t = o.getNoteDetails(e);
-    if (l.validation && !e)
+    const t = l.getNoteDetails(e);
+    if (o.validation && !e)
       throw new Error("Invalid note identifier");
     this._name = t.name, this._accidental = t.accidental, this._octave = t.octave;
   }
@@ -1780,7 +1780,7 @@ class y {
     return this._name;
   }
   set name(e) {
-    if (l.validation && (e = e.toUpperCase(), !["C", "D", "E", "F", "G", "A", "B"].includes(e)))
+    if (o.validation && (e = e.toUpperCase(), !["C", "D", "E", "F", "G", "A", "B"].includes(e)))
       throw new Error("Invalid name value");
     this._name = e;
   }
@@ -1793,7 +1793,7 @@ class y {
     return this._accidental;
   }
   set accidental(e) {
-    if (l.validation && (e = e.toLowerCase(), !["#", "##", "b", "bb"].includes(e)))
+    if (o.validation && (e = e.toLowerCase(), !["#", "##", "b", "bb"].includes(e)))
       throw new Error("Invalid accidental value");
     this._accidental = e;
   }
@@ -1806,7 +1806,7 @@ class y {
     return this._octave;
   }
   set octave(e) {
-    if (l.validation && (e = parseInt(e), isNaN(e)))
+    if (o.validation && (e = parseInt(e), isNaN(e)))
       throw new Error("Invalid octave value");
     this._octave = e;
   }
@@ -1821,7 +1821,7 @@ class y {
     return this._duration;
   }
   set duration(e) {
-    if (l.validation && (e = parseFloat(e), isNaN(e) || e === null || e < 0))
+    if (o.validation && (e = parseFloat(e), isNaN(e) || e === null || e < 0))
       throw new RangeError("Invalid duration value.");
     this._duration = e;
   }
@@ -1834,7 +1834,7 @@ class y {
     return this._attack;
   }
   set attack(e) {
-    if (l.validation && (e = parseFloat(e), isNaN(e) || !(e >= 0 && e <= 1)))
+    if (o.validation && (e = parseFloat(e), isNaN(e) || !(e >= 0 && e <= 1)))
       throw new RangeError("Invalid attack value.");
     this._attack = e;
   }
@@ -1847,7 +1847,7 @@ class y {
     return this._release;
   }
   set release(e) {
-    if (l.validation && (e = parseFloat(e), isNaN(e) || !(e >= 0 && e <= 1)))
+    if (o.validation && (e = parseFloat(e), isNaN(e) || !(e >= 0 && e <= 1)))
       throw new RangeError("Invalid release value.");
     this._release = e;
   }
@@ -1857,10 +1857,10 @@ class y {
    * @since 3.0.0
    */
   get rawAttack() {
-    return o.fromFloatTo7Bit(this._attack);
+    return l.fromFloatTo7Bit(this._attack);
   }
   set rawAttack(e) {
-    this._attack = o.from7bitToFloat(e);
+    this._attack = l.from7bitToFloat(e);
   }
   /**
    * The release velocity of the note as a positive integer between 0 and 127.
@@ -1868,10 +1868,10 @@ class y {
    * @since 3.0.0
    */
   get rawRelease() {
-    return o.fromFloatTo7Bit(this._release);
+    return l.fromFloatTo7Bit(this._release);
   }
   set rawRelease(e) {
-    this._release = o.from7bitToFloat(e);
+    this._release = l.from7bitToFloat(e);
   }
   /**
    * The MIDI number of the note (`0` - `127`). This number is derived from the note identifier
@@ -1882,7 +1882,7 @@ class y {
    * @since 3.0.0
    */
   get number() {
-    return o.toNoteNumber(this.identifier);
+    return l.toNoteNumber(this.identifier);
   }
   /**
    * Returns a MIDI note number offset by octave and/or semitone. If the calculated value is less
@@ -1894,7 +1894,7 @@ class y {
    * @returns {number} An integer between 0 and 127
    */
   getOffsetNumber(e = 0, t = 0) {
-    return l.validation && (e = parseInt(e) || 0, t = parseInt(t) || 0), Math.min(Math.max(this.number + e * 12 + t, 0), 127);
+    return o.validation && (e = parseInt(e) || 0, t = parseInt(t) || 0), Math.min(Math.max(this.number + e * 12 + t, 0), 127);
   }
 }
 /**
@@ -1904,7 +1904,7 @@ class y {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class o {
+class l {
   /**
    * Returns a MIDI note number matching the identifier passed in the form of a string. The
    * identifier must include the octave number. The identifier also optionally include a sharp (#),
@@ -1938,9 +1938,9 @@ class o {
     const n = this.getNoteDetails(e);
     if (!n) throw new TypeError("Invalid note identifier");
     const r = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-    let s = (n.octave + 1 + t) * 12;
-    if (s += r[n.name], n.accidental && (n.accidental.startsWith("b") ? s -= n.accidental.length : s += n.accidental.length), s < 0 || s > 127) throw new RangeError("Invalid octaveOffset value");
-    return s;
+    let i = (n.octave + 1 + t) * 12;
+    if (i += r[n.name], n.accidental && (n.accidental.startsWith("b") ? i -= n.accidental.length : i += n.accidental.length), i < 0 || i > 127) throw new RangeError("Invalid octaveOffset value");
+    return i;
   }
   /**
    * Given a proper note identifier (`C#4`, `Gb-1`, etc.) or a valid MIDI note number (0-127), this
@@ -1965,10 +1965,10 @@ class o {
     const t = e.match(/^([CDEFGAB])(#{0,2}|b{0,2})(-?\d+)$/i);
     if (!t) throw new TypeError("Invalid note identifier");
     const n = t[1].toUpperCase(), r = parseInt(t[3]);
-    let s = t[2].toLowerCase();
-    return s = s === "" ? void 0 : s, {
-      accidental: s,
-      identifier: n + (s || "") + r,
+    let i = t[2].toLowerCase();
+    return i = i === "" ? void 0 : i, {
+      accidental: i,
+      identifier: n + (i || "") + r,
       name: n,
       octave: r
     };
@@ -1991,13 +1991,13 @@ class o {
    */
   static sanitizeChannels(e) {
     let t;
-    if (l.validation) {
+    if (o.validation) {
       if (e === "all")
         t = ["all"];
       else if (e === "none")
         return [];
     }
-    return Array.isArray(e) ? t = e : t = [e], t.indexOf("all") > -1 && (t = a.MIDI_CHANNEL_NUMBERS), t.map(function(n) {
+    return Array.isArray(e) ? t = e : t = [e], t.indexOf("all") > -1 && (t = s.MIDI_CHANNEL_NUMBERS), t.map(function(n) {
       return parseInt(n);
     }).filter(function(n) {
       return n >= 1 && n <= 16;
@@ -2019,7 +2019,7 @@ class o {
   static toTimestamp(e) {
     let t = !1;
     const n = parseFloat(e);
-    return isNaN(n) ? !1 : (typeof e == "string" && e.substring(0, 1) === "+" ? n >= 0 && (t = l.time + n) : n >= 0 && (t = n), t);
+    return isNaN(n) ? !1 : (typeof e == "string" && e.substring(0, 1) === "+" ? n >= 0 && (t = o.time + n) : n >= 0 && (t = n), t);
   }
   /**
    * Returns a valid MIDI note number (0-127) given the specified input. The input usually is a
@@ -2118,11 +2118,11 @@ class o {
    * @static
    */
   static buildNote(e, t = {}) {
-    if (t.octaveOffset = parseInt(t.octaveOffset) || 0, e instanceof y) return e;
+    if (t.octaveOffset = parseInt(t.octaveOffset) || 0, e instanceof S) return e;
     let n = this.guessNoteNumber(e, t.octaveOffset);
     if (n === !1)
       throw new TypeError(`The input could not be parsed as a note (${e})`);
-    return t.octaveOffset = void 0, new y(n, t);
+    return t.octaveOffset = void 0, new S(n, t);
   }
   /**
    * Converts an input value, which can be an unsigned integer (0-127), a note identifier, a
@@ -2214,7 +2214,7 @@ class o {
    * @returns {number} A float between 0 and 1.
    */
   static fromMsbLsbToFloat(e, t = 0) {
-    l.validation && (e = Math.min(Math.max(parseInt(e) || 0, 0), 127), t = Math.min(Math.max(parseInt(t) || 0, 0), 127));
+    o.validation && (e = Math.min(Math.max(parseInt(e) || 0, 0), 127), t = Math.min(Math.max(parseInt(t) || 0, 0), 127));
     const n = ((e << 7) + t) / 16383;
     return Math.min(Math.max(n, 0), 1);
   }
@@ -2225,7 +2225,7 @@ class o {
    * @returns {{lsb: number, msb: number}}
    */
   static fromFloatToMsbLsb(e) {
-    l.validation && (e = Math.min(Math.max(parseFloat(e) || 0, 0), 1));
+    o.validation && (e = Math.min(Math.max(parseFloat(e) || 0, 0), 1));
     const t = Math.round(e * 16383);
     return {
       msb: t >> 7,
@@ -2246,7 +2246,7 @@ class o {
    * @static
    */
   static offsetNumber(e, t = 0, n = 0) {
-    if (l.validation) {
+    if (o.validation) {
       if (e = parseInt(e), isNaN(e)) throw new Error("Invalid note number");
       t = parseInt(t) || 0, n = parseInt(n) || 0;
     }
@@ -2278,8 +2278,8 @@ class o {
    * @static
    */
   static getCcNameByNumber(e) {
-    if (!(l.validation && (e = parseInt(e), !(e >= 0 && e <= 127))))
-      return a.CONTROL_CHANGE_MESSAGES[e].name;
+    if (!(o.validation && (e = parseInt(e), !(e >= 0 && e <= 127))))
+      return s.CONTROL_CHANGE_MESSAGES[e].name;
   }
   /**
    * Returns the number of a control change message matching the specified name.
@@ -2292,8 +2292,8 @@ class o {
    * @static
    */
   static getCcNumberByName(e) {
-    let t = a.CONTROL_CHANGE_MESSAGES.find((n) => n.name === e);
-    return t ? t.number : a.MIDI_CONTROL_CHANGE_MESSAGES[e];
+    let t = s.CONTROL_CHANGE_MESSAGES.find((n) => n.name === e);
+    return t ? t.number : s.MIDI_CONTROL_CHANGE_MESSAGES[e];
   }
   /**
    * Returns the channel mode name matching the specified number. If no match is found, the function
@@ -2307,8 +2307,8 @@ class o {
    */
   static getChannelModeByNumber(e) {
     if (!(e >= 120 && e <= 127)) return !1;
-    for (let t in a.CHANNEL_MODE_MESSAGES)
-      if (a.CHANNEL_MODE_MESSAGES.hasOwnProperty(t) && e === a.CHANNEL_MODE_MESSAGES[t])
+    for (let t in s.CHANNEL_MODE_MESSAGES)
+      if (s.CHANNEL_MODE_MESSAGES.hasOwnProperty(t) && e === s.CHANNEL_MODE_MESSAGES[t])
         return t;
     return !1;
   }
@@ -2343,7 +2343,7 @@ class o {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class ae extends N {
+class ie extends y {
   /**
    * Creates an `OutputChannel` object.
    *
@@ -2439,7 +2439,7 @@ class ae extends N {
    * @throws RangeError Invalid key aftertouch value.
    */
   sendKeyAftertouch(e, t, n = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (n.useRawValue && (n.rawValue = n.useRawValue), isNaN(parseFloat(t)))
         throw new RangeError("Invalid key aftertouch value.");
       if (n.rawValue) {
@@ -2448,16 +2448,16 @@ class ae extends N {
       } else if (!(t >= 0 && t <= 1))
         throw new RangeError("Key aftertouch value must be a float between 0 and 1.");
     }
-    n.rawValue || (t = o.fromFloatTo7Bit(t));
-    const r = l.octaveOffset + this.output.octaveOffset + this.octaveOffset;
-    return Array.isArray(e) || (e = [e]), o.buildNoteArray(e).forEach((s) => {
+    n.rawValue || (t = l.fromFloatTo7Bit(t));
+    const r = o.octaveOffset + this.output.octaveOffset + this.octaveOffset;
+    return Array.isArray(e) || (e = [e]), l.buildNoteArray(e).forEach((i) => {
       this.send(
         [
-          (a.CHANNEL_MESSAGES.keyaftertouch << 4) + (this.number - 1),
-          s.getOffsetNumber(r),
+          (s.CHANNEL_MESSAGES.keyaftertouch << 4) + (this.number - 1),
+          i.getOffsetNumber(r),
           t
         ],
-        { time: o.toTimestamp(n.time) }
+        { time: l.toTimestamp(n.time) }
       );
     }), this;
   }
@@ -2578,7 +2578,7 @@ class ae extends N {
    * @since 3.0.0
    */
   sendControlChange(e, t, n = {}) {
-    if (typeof e == "string" && (e = o.getCcNumberByName(e)), Array.isArray(t) || (t = [t]), l.validation) {
+    if (typeof e == "string" && (e = l.getCcNumberByName(e)), Array.isArray(t) || (t = [t]), o.validation) {
       if (e === void 0)
         throw new TypeError(
           "Control change must be identified with a valid name or an integer between 0 and 127."
@@ -2586,20 +2586,20 @@ class ae extends N {
       if (!Number.isInteger(e) || !(e >= 0 && e <= 127))
         throw new TypeError("Control change number must be an integer between 0 and 127.");
       if (t = t.map((r) => {
-        const s = Math.min(Math.max(parseInt(r), 0), 127);
-        if (isNaN(s)) throw new TypeError("Values must be integers between 0 and 127");
-        return s;
+        const i = Math.min(Math.max(parseInt(r), 0), 127);
+        if (isNaN(i)) throw new TypeError("Values must be integers between 0 and 127");
+        return i;
       }), t.length === 2 && e >= 32)
         throw new TypeError("To use a value array, the controller must be between 0 and 31");
     }
-    return t.forEach((r, s) => {
+    return t.forEach((r, i) => {
       this.send(
         [
-          (a.CHANNEL_MESSAGES.controlchange << 4) + (this.number - 1),
-          e + s * 32,
-          t[s]
+          (s.CHANNEL_MESSAGES.controlchange << 4) + (this.number - 1),
+          e + i * 32,
+          t[i]
         ],
-        { time: o.toTimestamp(n.time) }
+        { time: l.toTimestamp(n.time) }
       );
     }), this;
   }
@@ -2748,12 +2748,12 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendRpnDecrement(e, t = {}) {
-    if (Array.isArray(e) || (e = a.REGISTERED_PARAMETERS[e]), l.validation) {
+    if (Array.isArray(e) || (e = s.REGISTERED_PARAMETERS[e]), o.validation) {
       if (e === void 0)
         throw new TypeError("The specified registered parameter is invalid.");
       let n = !1;
-      if (Object.getOwnPropertyNames(a.REGISTERED_PARAMETERS).forEach((r) => {
-        a.REGISTERED_PARAMETERS[r][0] === e[0] && a.REGISTERED_PARAMETERS[r][1] === e[1] && (n = !0);
+      if (Object.getOwnPropertyNames(s.REGISTERED_PARAMETERS).forEach((r) => {
+        s.REGISTERED_PARAMETERS[r][0] === e[0] && s.REGISTERED_PARAMETERS[r][1] === e[1] && (n = !0);
       }), !n) throw new TypeError("The specified registered parameter is invalid.");
     }
     return this._selectRegisteredParameter(e, t), this.sendControlChange(97, 0, t), this._deselectRegisteredParameter(t), this;
@@ -2797,12 +2797,12 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendRpnIncrement(e, t = {}) {
-    if (Array.isArray(e) || (e = a.REGISTERED_PARAMETERS[e]), l.validation) {
+    if (Array.isArray(e) || (e = s.REGISTERED_PARAMETERS[e]), o.validation) {
       if (e === void 0)
         throw new TypeError("The specified registered parameter is invalid.");
       let n = !1;
-      if (Object.getOwnPropertyNames(a.REGISTERED_PARAMETERS).forEach((r) => {
-        a.REGISTERED_PARAMETERS[r][0] === e[0] && a.REGISTERED_PARAMETERS[r][1] === e[1] && (n = !0);
+      if (Object.getOwnPropertyNames(s.REGISTERED_PARAMETERS).forEach((r) => {
+        s.REGISTERED_PARAMETERS[r][0] === e[0] && s.REGISTERED_PARAMETERS[r][1] === e[1] && (n = !0);
       }), !n) throw new TypeError("The specified registered parameter is invalid.");
     }
     return this._selectRegisteredParameter(e, t), this.sendControlChange(96, 0, t), this._deselectRegisteredParameter(t), this;
@@ -2877,19 +2877,19 @@ class ae extends N {
     const n = Array.isArray(e) ? e : [e];
     for (let r of n)
       if (parseInt(r.duration) > 0) {
-        const s = {
-          time: (o.toTimestamp(t.time) || l.time) + parseInt(r.duration),
+        const i = {
+          time: (l.toTimestamp(t.time) || o.time) + parseInt(r.duration),
           release: r.release,
           rawRelease: r.rawRelease
         };
-        this.sendNoteOff(r, s);
+        this.sendNoteOff(r, i);
       } else if (parseInt(t.duration) > 0) {
-        const s = {
-          time: (o.toTimestamp(t.time) || l.time) + parseInt(t.duration),
+        const i = {
+          time: (l.toTimestamp(t.time) || o.time) + parseInt(t.duration),
           release: t.release,
           rawRelease: t.rawRelease
         };
-        this.sendNoteOff(r, s);
+        this.sendNoteOff(r, i);
       }
     return this;
   }
@@ -2935,7 +2935,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendNoteOff(e, t = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (t.rawRelease != null && !(t.rawRelease >= 0 && t.rawRelease <= 127))
         throw new RangeError("The 'rawRelease' option must be an integer between 0 and 127");
       if (t.release != null && !(t.release >= 0 && t.release <= 1))
@@ -2944,15 +2944,15 @@ class ae extends N {
     }
     let n = 64;
     t.rawRelease != null ? n = t.rawRelease : isNaN(t.release) || (n = Math.round(t.release * 127));
-    const r = l.octaveOffset + this.output.octaveOffset + this.octaveOffset;
-    return o.buildNoteArray(e, { rawRelease: parseInt(n) }).forEach((s) => {
+    const r = o.octaveOffset + this.output.octaveOffset + this.octaveOffset;
+    return l.buildNoteArray(e, { rawRelease: parseInt(n) }).forEach((i) => {
       this.send(
         [
-          (a.CHANNEL_MESSAGES.noteoff << 4) + (this.number - 1),
-          s.getOffsetNumber(r),
-          s.rawRelease
+          (s.CHANNEL_MESSAGES.noteoff << 4) + (this.number - 1),
+          i.getOffsetNumber(r),
+          i.rawRelease
         ],
-        { time: o.toTimestamp(t.time) }
+        { time: l.toTimestamp(t.time) }
       );
     }), this;
   }
@@ -3044,7 +3044,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendNoteOn(e, t = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (t.rawAttack != null && !(t.rawAttack >= 0 && t.rawAttack <= 127))
         throw new RangeError("The 'rawAttack' option must be an integer between 0 and 127");
       if (t.attack != null && !(t.attack >= 0 && t.attack <= 1))
@@ -3053,15 +3053,15 @@ class ae extends N {
     }
     let n = 64;
     t.rawAttack != null ? n = t.rawAttack : isNaN(t.attack) || (n = Math.round(t.attack * 127));
-    const r = l.octaveOffset + this.output.octaveOffset + this.octaveOffset;
-    return o.buildNoteArray(e, { rawAttack: n }).forEach((s) => {
+    const r = o.octaveOffset + this.output.octaveOffset + this.octaveOffset;
+    return l.buildNoteArray(e, { rawAttack: n }).forEach((i) => {
       this.send(
         [
-          (a.CHANNEL_MESSAGES.noteon << 4) + (this.number - 1),
-          s.getOffsetNumber(r),
-          s.rawAttack
+          (s.CHANNEL_MESSAGES.noteon << 4) + (this.number - 1),
+          i.getOffsetNumber(r),
+          i.rawAttack
         ],
-        { time: o.toTimestamp(t.time) }
+        { time: l.toTimestamp(t.time) }
       );
     }), this;
   }
@@ -3105,7 +3105,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendChannelMode(e, t = 0, n = {}) {
-    if (typeof e == "string" && (e = a.CHANNEL_MODE_MESSAGES[e]), l.validation) {
+    if (typeof e == "string" && (e = s.CHANNEL_MODE_MESSAGES[e]), o.validation) {
       if (e === void 0)
         throw new TypeError("Invalid channel mode message name or number.");
       if (isNaN(e) || !(e >= 120 && e <= 127))
@@ -3115,11 +3115,11 @@ class ae extends N {
     }
     return this.send(
       [
-        (a.CHANNEL_MESSAGES.controlchange << 4) + (this.number - 1),
+        (s.CHANNEL_MESSAGES.controlchange << 4) + (this.number - 1),
         e,
         t
       ],
-      { time: o.toTimestamp(n.time) }
+      { time: l.toTimestamp(n.time) }
     ), this;
   }
   /**
@@ -3174,7 +3174,7 @@ class ae extends N {
    * @throws RangeError Invalid channel aftertouch value.
    */
   sendChannelAftertouch(e, t = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (isNaN(parseFloat(e)))
         throw new RangeError("Invalid channel aftertouch value.");
       if (t.rawValue) {
@@ -3185,12 +3185,12 @@ class ae extends N {
       } else if (!(e >= 0 && e <= 1))
         throw new RangeError("Channel aftertouch value must be a float between 0 and 1.");
     }
-    return t.rawValue || (e = o.fromFloatTo7Bit(e)), this.send(
+    return t.rawValue || (e = l.fromFloatTo7Bit(e)), this.send(
       [
-        (a.CHANNEL_MESSAGES.channelaftertouch << 4) + (this.number - 1),
+        (s.CHANNEL_MESSAGES.channelaftertouch << 4) + (this.number - 1),
         Math.round(e)
       ],
-      { time: o.toTimestamp(t.time) }
+      { time: l.toTimestamp(t.time) }
     ), this;
   }
   /**
@@ -3220,14 +3220,14 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendMasterTuning(e, t = {}) {
-    if (e = parseFloat(e) || 0, l.validation && !(e > -65 && e < 64))
+    if (e = parseFloat(e) || 0, o.validation && !(e > -65 && e < 64))
       throw new RangeError(
         "The value must be a decimal number larger than -65 and smaller than 64."
       );
     let n = Math.floor(e) + 64, r = e - Math.floor(e);
     r = Math.round((r + 1) / 2 * 16383);
-    let s = r >> 7 & 127, c = r & 127;
-    return this.sendRpnValue("channelcoarsetuning", n, t), this.sendRpnValue("channelfinetuning", [s, c], t), this;
+    let i = r >> 7 & 127, c = r & 127;
+    return this.sendRpnValue("channelcoarsetuning", n, t), this.sendRpnValue("channelfinetuning", [i, c], t), this;
   }
   /**
    * Sends a **modulation depth range** message to adjust the depth of the modulation wheel's range.
@@ -3252,7 +3252,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendModulationRange(e, t, n = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (!Number.isInteger(e) || !(e >= 0 && e <= 127))
         throw new RangeError("The semitones value must be an integer between 0 and 127.");
       if (t != null && (!Number.isInteger(t) || !(t >= 0 && t <= 127)))
@@ -3307,7 +3307,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendNrpnValue(e, t, n = {}) {
-    if (t = [].concat(t), l.validation) {
+    if (t = [].concat(t), o.validation) {
       if (!Array.isArray(e) || !Number.isInteger(e[0]) || !Number.isInteger(e[1]))
         throw new TypeError("The specified NRPN is invalid.");
       if (!(e[0] >= 0 && e[0] <= 127))
@@ -3353,7 +3353,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendPitchBend(e, t = {}) {
-    if (l.validation)
+    if (o.validation)
       if (t.rawValue && Array.isArray(e)) {
         if (!(e[0] >= 0 && e[0] <= 127))
           throw new RangeError("The pitch bend MSB must be an integer between 0 and 127.");
@@ -3374,16 +3374,16 @@ class ae extends N {
     else if (t.rawValue && !Array.isArray(e))
       n = e;
     else {
-      const s = o.fromFloatToMsbLsb((e + 1) / 2);
-      n = s.msb, r = s.lsb;
+      const i = l.fromFloatToMsbLsb((e + 1) / 2);
+      n = i.msb, r = i.lsb;
     }
     return this.send(
       [
-        (a.CHANNEL_MESSAGES.pitchbend << 4) + (this.number - 1),
+        (s.CHANNEL_MESSAGES.pitchbend << 4) + (this.number - 1),
         r,
         n
       ],
-      { time: o.toTimestamp(t.time) }
+      { time: l.toTimestamp(t.time) }
     ), this;
   }
   /**
@@ -3414,7 +3414,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendPitchBendRange(e, t, n = {}) {
-    if (l.validation) {
+    if (o.validation) {
       if (!Number.isInteger(e) || !(e >= 0 && e <= 127))
         throw new RangeError("The semitones value must be an integer between 0 and 127.");
       if (!Number.isInteger(t) || !(t >= 0 && t <= 127))
@@ -3444,14 +3444,14 @@ class ae extends N {
    *
    */
   sendProgramChange(e, t = {}) {
-    if (e = parseInt(e) || 0, l.validation && !(e >= 0 && e <= 127))
+    if (e = parseInt(e) || 0, o.validation && !(e >= 0 && e <= 127))
       throw new RangeError("The program number must be between 0 and 127.");
     return this.send(
       [
-        (a.CHANNEL_MESSAGES.programchange << 4) + (this.number - 1),
+        (s.CHANNEL_MESSAGES.programchange << 4) + (this.number - 1),
         e
       ],
-      { time: o.toTimestamp(t.time) }
+      { time: l.toTimestamp(t.time) }
     ), this;
   }
   /**
@@ -3504,7 +3504,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendRpnValue(e, t, n = {}) {
-    if (Array.isArray(e) || (e = a.REGISTERED_PARAMETERS[e]), l.validation) {
+    if (Array.isArray(e) || (e = s.REGISTERED_PARAMETERS[e]), o.validation) {
       if (!Number.isInteger(e[0]) || !Number.isInteger(e[1]))
         throw new TypeError("The specified NRPN is invalid.");
       if (!(e[0] >= 0 && e[0] <= 127))
@@ -3539,7 +3539,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendTuningBank(e, t = {}) {
-    if (l.validation && (!Number.isInteger(e) || !(e >= 0 && e <= 127)))
+    if (o.validation && (!Number.isInteger(e) || !(e >= 0 && e <= 127)))
       throw new RangeError("The tuning bank number must be between 0 and 127.");
     return this.sendRpnValue("tuningbank", e, t), this;
   }
@@ -3564,7 +3564,7 @@ class ae extends N {
    * @returns {OutputChannel} Returns the `OutputChannel` object so methods can be chained.
    */
   sendTuningProgram(e, t = {}) {
-    if (l.validation && (!Number.isInteger(e) || !(e >= 0 && e <= 127)))
+    if (o.validation && (!Number.isInteger(e) || !(e >= 0 && e <= 127)))
       throw new RangeError("The tuning program number must be between 0 and 127.");
     return this.sendRpnValue("tuningprogram", e, t), this;
   }
@@ -3730,7 +3730,7 @@ class ae extends N {
  * @extends EventEmitter
  * @license Apache-2.0
  */
-class P extends N {
+class x extends y {
   /**
    * Creates an `Output` object.
    *
@@ -3739,7 +3739,7 @@ class P extends N {
    */
   constructor(e) {
     super(), this._midiOutput = e, this._octaveOffset = 0, this.channels = [];
-    for (let t = 1; t <= 16; t++) this.channels[t] = new ae(this, t);
+    for (let t = 1; t <= 16; t++) this.channels[t] = new ie(this, t);
     this._midiOutput.onstatechange = this._onStateChange.bind(this);
   }
   /**
@@ -3755,7 +3755,7 @@ class P extends N {
    */
   _onStateChange(e) {
     let t = {
-      timestamp: l.time
+      timestamp: o.time
     };
     e.port.connection === "open" ? (t.type = "opened", t.target = this, t.port = t.target, this.emit("opened", t)) : e.port.connection === "closed" && e.port.state === "connected" ? (t.type = "closed", t.target = this, t.port = t.target, this.emit("closed", t)) : e.port.connection === "closed" && e.port.state === "disconnected" ? (t.type = "disconnected", t.port = {
       connection: e.port.connection,
@@ -3823,7 +3823,7 @@ class P extends N {
    * @license Apache-2.0
    */
   send(e, t = { time: 0 }, n = 0) {
-    if (e instanceof W && (e = o.isNode ? e.data : e.rawData), e instanceof Uint8Array && o.isNode && (e = Array.from(e)), l.validation) {
+    if (e instanceof $ && (e = l.isNode ? e.data : e.rawData), e instanceof Uint8Array && l.isNode && (e = Array.from(e)), o.validation) {
       if (!Array.isArray(e) && !(e instanceof Uint8Array) && (e = [e], Array.isArray(t) && (e = e.concat(t)), t = isNaN(n) ? { time: 0 } : { time: n }), !(parseInt(e[0]) >= 128 && parseInt(e[0]) <= 255))
         throw new RangeError("The first byte (status) must be an integer between 128 and 255.");
       e.slice(1).forEach((r) => {
@@ -3831,7 +3831,7 @@ class P extends N {
           throw new RangeError("Data bytes must be integers between 0 and 255.");
       }), t || (t = { time: 0 });
     }
-    return this._midiOutput.send(e, o.toTimestamp(t.time)), this;
+    return this._midiOutput.send(e, l.toTimestamp(t.time)), this;
   }
   /**
    * Sends a MIDI [**system exclusive**]{@link
@@ -3943,10 +3943,10 @@ class P extends N {
   sendSysex(e, t = [], n = {}) {
     if (e = [].concat(e), t instanceof Uint8Array) {
       const r = new Uint8Array(1 + e.length + t.length + 1);
-      r[0] = a.SYSTEM_MESSAGES.sysex, r.set(Uint8Array.from(e), 1), r.set(t, 1 + e.length), r[r.length - 1] = a.SYSTEM_MESSAGES.sysexend, this.send(r, { time: n.time });
+      r[0] = s.SYSTEM_MESSAGES.sysex, r.set(Uint8Array.from(e), 1), r.set(t, 1 + e.length), r[r.length - 1] = s.SYSTEM_MESSAGES.sysexend, this.send(r, { time: n.time });
     } else {
-      const r = e.concat(t, a.SYSTEM_MESSAGES.sysexend);
-      this.send([a.SYSTEM_MESSAGES.sysex].concat(r), { time: n.time });
+      const r = e.concat(t, s.SYSTEM_MESSAGES.sysexend);
+      this.send([s.SYSTEM_MESSAGES.sysex].concat(r), { time: n.time });
     }
     return this;
   }
@@ -3961,7 +3961,7 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   clear() {
-    return this._midiOutput.clear ? this._midiOutput.clear() : l.validation && console.warn(
+    return this._midiOutput.clear ? this._midiOutput.clear() : o.validation && console.warn(
       "The 'clear()' method has not yet been implemented in your environment."
     ), this;
   }
@@ -3985,11 +3985,11 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendTimecodeQuarterFrame(e, t = {}) {
-    if (l.validation && (e = parseInt(e), isNaN(e) || !(e >= 0 && e <= 127)))
+    if (o.validation && (e = parseInt(e), isNaN(e) || !(e >= 0 && e <= 127)))
       throw new RangeError("The value must be an integer between 0 and 127.");
     return this.send(
       [
-        a.SYSTEM_MESSAGES.timecode,
+        s.SYSTEM_MESSAGES.timecode,
         e
       ],
       { time: t.time }
@@ -4020,7 +4020,7 @@ class P extends N {
     var n = e >> 7 & 127, r = e & 127;
     return this.send(
       [
-        a.SYSTEM_MESSAGES.songposition,
+        s.SYSTEM_MESSAGES.songposition,
         n,
         r
       ],
@@ -4049,11 +4049,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendSongSelect(e = 0, t = {}) {
-    if (l.validation && (e = parseInt(e), isNaN(e) || !(e >= 0 && e <= 127)))
+    if (o.validation && (e = parseInt(e), isNaN(e) || !(e >= 0 && e <= 127)))
       throw new RangeError("The program value must be between 0 and 127");
     return this.send(
       [
-        a.SYSTEM_MESSAGES.songselect,
+        s.SYSTEM_MESSAGES.songselect,
         e
       ],
       { time: t.time }
@@ -4078,7 +4078,7 @@ class P extends N {
    */
   sendTuneRequest(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.tunerequest],
+      [s.SYSTEM_MESSAGES.tunerequest],
       { time: e.time }
     ), this;
   }
@@ -4100,7 +4100,7 @@ class P extends N {
    */
   sendClock(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.clock],
+      [s.SYSTEM_MESSAGES.clock],
       { time: e.time }
     ), this;
   }
@@ -4123,7 +4123,7 @@ class P extends N {
    */
   sendStart(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.start],
+      [s.SYSTEM_MESSAGES.start],
       { time: e.time }
     ), this;
   }
@@ -4146,7 +4146,7 @@ class P extends N {
    */
   sendContinue(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.continue],
+      [s.SYSTEM_MESSAGES.continue],
       { time: e.time }
     ), this;
   }
@@ -4168,7 +4168,7 @@ class P extends N {
    */
   sendStop(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.stop],
+      [s.SYSTEM_MESSAGES.stop],
       { time: e.time }
     ), this;
   }
@@ -4191,7 +4191,7 @@ class P extends N {
    */
   sendActiveSensing(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.activesensing],
+      [s.SYSTEM_MESSAGES.activesensing],
       { time: e.time }
     ), this;
   }
@@ -4213,7 +4213,7 @@ class P extends N {
    */
   sendReset(e = {}) {
     return this.send(
-      [a.SYSTEM_MESSAGES.reset],
+      [s.SYSTEM_MESSAGES.reset],
       { time: e.time }
     ), this;
   }
@@ -4222,7 +4222,7 @@ class P extends N {
    * @deprecated since version 3.0
    */
   sendTuningRequest(e = {}) {
-    return l.validation && console.warn(
+    return o.validation && console.warn(
       "The sendTuningRequest() method has been deprecated. Use sendTuningRequest() instead."
     ), this.sendTuneRequest(e);
   }
@@ -4264,7 +4264,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendKeyAftertouch(e, t, n = {}) {
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((r) => {
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].sendKeyAftertouch(e, t, n);
     }), this;
   }
@@ -4375,12 +4375,12 @@ class P extends N {
    * @return {Output} Returns the `Output` object so methods can be chained.
    */
   sendControlChange(e, t, n = {}, r = {}) {
-    if (l.validation && (Array.isArray(n) || Number.isInteger(n) || n === "all")) {
-      const s = n;
-      n = r, n.channels = s, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS);
+    if (o.validation && (Array.isArray(n) || Number.isInteger(n) || n === "all")) {
+      const i = n;
+      n = r, n.channels = i, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((s) => {
-      this.channels[s].sendControlChange(e, t, n);
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((i) => {
+      this.channels[i].sendControlChange(e, t, n);
     }), this;
   }
   /**
@@ -4418,7 +4418,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendPitchBendRange(e = 0, t = 0, n = {}) {
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((r) => {
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].sendPitchBendRange(e, t, n);
     }), this;
   }
@@ -4427,9 +4427,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setPitchBendRange(e = 0, t = 0, n = "all", r = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setPitchBendRange() method is deprecated. Use sendPitchBendRange() instead."
-    ), r.channels = n, r.channels === "all" && (r.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendPitchBendRange(e, t, r);
+    ), r.channels = n, r.channels === "all" && (r.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendPitchBendRange(e, t, r);
   }
   /**
    * Sets the specified MIDI registered parameter to the desired value. The value is defined with
@@ -4485,7 +4485,7 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendRpnValue(e, t, n = {}) {
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((r) => {
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].sendRpnValue(e, t, n);
     }), this;
   }
@@ -4494,9 +4494,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setRegisteredParameter(e, t = [], n = "all", r = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setRegisteredParameter() method is deprecated. Use sendRpnValue() instead."
-    ), r.channels = n, r.channels === "all" && (r.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendRpnValue(e, t, r);
+    ), r.channels = n, r.channels === "all" && (r.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendRpnValue(e, t, r);
   }
   /**
    * Sends a MIDI **channel aftertouch** message to the specified channel(s). For key-specific
@@ -4527,11 +4527,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendChannelAftertouch(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendChannelAftertouch(e, t);
     }), this;
   }
@@ -4575,11 +4575,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendPitchBend(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendPitchBend(e, t);
     }), this;
   }
@@ -4610,11 +4610,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendProgramChange(e = 0, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendProgramChange(e, t);
     }), this;
   }
@@ -4650,7 +4650,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendModulationRange(e, t, n = {}) {
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((r) => {
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].sendModulationRange(e, t, n);
     }), this;
   }
@@ -4659,9 +4659,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setModulationRange(e = 0, t = 0, n = "all", r = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setModulationRange() method is deprecated. Use sendModulationRange() instead."
-    ), r.channels = n, r.channels === "all" && (r.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendModulationRange(e, t, r);
+    ), r.channels = n, r.channels === "all" && (r.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendModulationRange(e, t, r);
   }
   /**
    * Sends a master tuning message to the specified channel(s). The value is decimal and must be
@@ -4696,7 +4696,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendMasterTuning(e, t = {}) {
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((n) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((n) => {
       this.channels[n].sendMasterTuning(e, t);
     }), this;
   }
@@ -4705,9 +4705,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setMasterTuning(e, t = {}, n = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setMasterTuning() method is deprecated. Use sendMasterTuning() instead."
-    ), n.channels = t, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendMasterTuning(e, n);
+    ), n.channels = t, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendMasterTuning(e, n);
   }
   /**
    * Sets the MIDI tuning program to use. Note that the **Tuning Program** parameter is part of the
@@ -4736,7 +4736,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendTuningProgram(e, t = {}) {
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((n) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((n) => {
       this.channels[n].sendTuningProgram(e, t);
     }), this;
   }
@@ -4745,9 +4745,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setTuningProgram(e, t = "all", n = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setTuningProgram() method is deprecated. Use sendTuningProgram() instead."
-    ), n.channels = t, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendTuningProgram(e, n);
+    ), n.channels = t, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendTuningProgram(e, n);
   }
   /**
    * Sets the MIDI tuning bank to use. Note that the **Tuning Bank** parameter is part of the
@@ -4776,7 +4776,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendTuningBank(e = 0, t = {}) {
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((n) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((n) => {
       this.channels[n].sendTuningBank(e, t);
     }), this;
   }
@@ -4785,9 +4785,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setTuningBank(e, t = "all", n = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setTuningBank() method is deprecated. Use sendTuningBank() instead."
-    ), n.channels = t, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendTuningBank(e, n);
+    ), n.channels = t, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendTuningBank(e, n);
   }
   /**
    * Sends a MIDI **channel mode** message to the specified channel(s). The channel mode message to
@@ -4838,12 +4838,12 @@ class P extends N {
    *
    */
   sendChannelMode(e, t = 0, n = {}, r = {}) {
-    if (l.validation && (Array.isArray(n) || Number.isInteger(n) || n === "all")) {
-      const s = n;
-      n = r, n.channels = s, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS);
+    if (o.validation && (Array.isArray(n) || Number.isInteger(n) || n === "all")) {
+      const i = n;
+      n = r, n.channels = i, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((s) => {
-      this.channels[s].sendChannelMode(e, t, n);
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((i) => {
+      this.channels[i].sendChannelMode(e, t, n);
     }), this;
   }
   /**
@@ -4869,7 +4869,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendAllSoundOff(e = {}) {
-    return e.channels == null && (e.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(e.channels).forEach((t) => {
+    return e.channels == null && (e.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(e.channels).forEach((t) => {
       this.channels[t].sendAllSoundOff(e);
     }), this;
   }
@@ -4897,7 +4897,7 @@ class P extends N {
    * @since 3.0.0
    */
   sendAllNotesOff(e = {}) {
-    return e.channels == null && (e.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(e.channels).forEach((t) => {
+    return e.channels == null && (e.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(e.channels).forEach((t) => {
       this.channels[t].sendAllNotesOff(e);
     }), this;
   }
@@ -4922,11 +4922,11 @@ class P extends N {
    * @returns {Output}
    */
   sendResetAllControllers(e = {}, t = {}) {
-    if (l.validation && (Array.isArray(e) || Number.isInteger(e) || e === "all")) {
+    if (o.validation && (Array.isArray(e) || Number.isInteger(e) || e === "all")) {
       const n = e;
-      e = t, e.channels = n, e.channels === "all" && (e.channels = a.MIDI_CHANNEL_NUMBERS);
+      e = t, e.channels = n, e.channels === "all" && (e.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return e.channels == null && (e.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(e.channels).forEach((n) => {
+    return e.channels == null && (e.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(e.channels).forEach((n) => {
       this.channels[n].sendResetAllControllers(e);
     }), this;
   }
@@ -4956,11 +4956,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendPolyphonicMode(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendPolyphonicMode(e, t);
     }), this;
   }
@@ -4991,11 +4991,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendLocalControl(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendLocalControl(e, t);
     }), this;
   }
@@ -5030,11 +5030,11 @@ class P extends N {
    * @since 3.0.0
    */
   sendOmniMode(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendOmniMode(e, t);
     }), this;
   }
@@ -5096,7 +5096,7 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendNrpnValue(e, t, n = {}) {
-    return n.channels == null && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).forEach((r) => {
+    return n.channels == null && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].sendNrpnValue(e, t, n);
     }), this;
   }
@@ -5105,9 +5105,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   setNonRegisteredParameter(e, t = [], n = "all", r = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The setNonRegisteredParameter() method is deprecated. Use sendNrpnValue() instead."
-    ), r.channels = n, r.channels === "all" && (r.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendNrpnValue(e, t, r);
+    ), r.channels = n, r.channels === "all" && (r.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendNrpnValue(e, t, r);
   }
   /**
    * Increments the specified MIDI registered parameter by 1. Here is the full list of parameter
@@ -5150,7 +5150,7 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendRpnIncrement(e, t = {}) {
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((n) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((n) => {
       this.channels[n].sendRpnIncrement(e, t);
     }), this;
   }
@@ -5159,9 +5159,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   incrementRegisteredParameter(e, t = "all", n = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The incrementRegisteredParameter() method is deprecated. Use sendRpnIncrement() instead."
-    ), n.channels = t, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendRpnIncrement(e, n);
+    ), n.channels = t, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendRpnIncrement(e, n);
   }
   /**
    * Decrements the specified MIDI registered parameter by 1. Here is the full list of parameter
@@ -5206,7 +5206,7 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendRpnDecrement(e, t = {}) {
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((n) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((n) => {
       this.channels[n].sendRpnDecrement(e, t);
     }), this;
   }
@@ -5215,9 +5215,9 @@ class P extends N {
    * @deprecated since version 3.0
    */
   decrementRegisteredParameter(e, t = "all", n = {}) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The decrementRegisteredParameter() method is deprecated. Use sendRpnDecrement() instead."
-    ), n.channels = t, n.channels === "all" && (n.channels = a.MIDI_CHANNEL_NUMBERS)), this.sendRpnDecrement(e, n);
+    ), n.channels = t, n.channels === "all" && (n.channels = s.MIDI_CHANNEL_NUMBERS)), this.sendRpnDecrement(e, n);
   }
   /**
    * Sends a **note off** message for the specified MIDI note number on the specified channel(s).
@@ -5262,11 +5262,11 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendNoteOff(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendNoteOff(e, t);
     }), this;
   }
@@ -5388,11 +5388,11 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   playNote(e, t = {}, n = {}) {
-    if (l.validation && (t.rawVelocity && console.warn("The 'rawVelocity' option is deprecated. Use 'rawAttack' instead."), t.velocity && console.warn("The 'velocity' option is deprecated. Use 'velocity' instead."), Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (t.rawVelocity && console.warn("The 'rawVelocity' option is deprecated. Use 'rawAttack' instead."), t.velocity && console.warn("The 'velocity' option is deprecated. Use 'velocity' instead."), Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].playNote(e, t);
     }), this;
   }
@@ -5442,11 +5442,11 @@ class P extends N {
    * @returns {Output} Returns the `Output` object so methods can be chained.
    */
   sendNoteOn(e, t = {}, n = {}) {
-    if (l.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
+    if (o.validation && (Array.isArray(t) || Number.isInteger(t) || t === "all")) {
       const r = t;
-      t = n, t.channels = r, t.channels === "all" && (t.channels = a.MIDI_CHANNEL_NUMBERS);
+      t = n, t.channels = r, t.channels === "all" && (t.channels = s.MIDI_CHANNEL_NUMBERS);
     }
-    return t.channels == null && (t.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(t.channels).forEach((r) => {
+    return t.channels == null && (t.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(t.channels).forEach((r) => {
       this.channels[r].sendNoteOn(e, t);
     }), this;
   }
@@ -5540,7 +5540,7 @@ class P extends N {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class Y {
+class z {
   /**
    * Creates a `Forwarder` object.
    *
@@ -5560,16 +5560,16 @@ class Y {
    */
   constructor(e = [], t = {}) {
     this.destinations = [], this.types = [
-      ...Object.keys(a.SYSTEM_MESSAGES),
-      ...Object.keys(a.CHANNEL_MESSAGES)
-    ], this.channels = a.MIDI_CHANNEL_NUMBERS, this.suspended = !1, Array.isArray(e) || (e = [e]), t.types && !Array.isArray(t.types) && (t.types = [t.types]), t.channels && !Array.isArray(t.channels) && (t.channels = [t.channels]), l.validation && (e.forEach((n) => {
-      if (!(n instanceof P))
+      ...Object.keys(s.SYSTEM_MESSAGES),
+      ...Object.keys(s.CHANNEL_MESSAGES)
+    ], this.channels = s.MIDI_CHANNEL_NUMBERS, this.suspended = !1, Array.isArray(e) || (e = [e]), t.types && !Array.isArray(t.types) && (t.types = [t.types]), t.channels && !Array.isArray(t.channels) && (t.channels = [t.channels]), o.validation && (e.forEach((n) => {
+      if (!(n instanceof x))
         throw new TypeError("Destinations must be of type 'Output'.");
     }), t.types !== void 0 && t.types.forEach((n) => {
-      if (!a.SYSTEM_MESSAGES.hasOwnProperty(n) && !a.CHANNEL_MESSAGES.hasOwnProperty(n))
+      if (!s.SYSTEM_MESSAGES.hasOwnProperty(n) && !s.CHANNEL_MESSAGES.hasOwnProperty(n))
         throw new TypeError("Type must be a valid message type.");
     }), t.channels !== void 0 && t.channels.forEach((n) => {
-      if (!a.MIDI_CHANNEL_NUMBERS.includes(n))
+      if (!s.MIDI_CHANNEL_NUMBERS.includes(n))
         throw new TypeError("MIDI channel must be between 1 and 16.");
     })), this.destinations = e, t.types && (this.types = t.types), t.channels && (this.channels = t.channels);
   }
@@ -5581,7 +5581,7 @@ class Y {
    */
   forward(e) {
     this.suspended || this.types.includes(e.type) && (e.channel && !this.channels.includes(e.channel) || this.destinations.forEach((t) => {
-      l.validation && !(t instanceof P) || t.send(e);
+      o.validation && !(t instanceof x) || t.send(e);
     }));
   }
 }
@@ -5697,7 +5697,7 @@ class Y {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class oe extends N {
+class se extends y {
   /**
    * Creates an `InputChannel` object.
    *
@@ -5732,43 +5732,43 @@ class oe extends N {
     t.type = t.message.type || "unknownmessage";
     const n = e.message.dataBytes[0], r = e.message.dataBytes[1];
     if (t.type === "noteoff" || t.type === "noteon" && r === 0)
-      this.notesState[n] = !1, t.type = "noteoff", t.note = new y(
-        o.offsetNumber(
+      this.notesState[n] = !1, t.type = "noteoff", t.note = new S(
+        l.offsetNumber(
           n,
-          this.octaveOffset + this.input.octaveOffset + l.octaveOffset
+          this.octaveOffset + this.input.octaveOffset + o.octaveOffset
         ),
         {
           rawAttack: 0,
           rawRelease: r
         }
-      ), t.value = o.from7bitToFloat(r), t.rawValue = r, t.velocity = t.note.release, t.rawVelocity = t.note.rawRelease;
+      ), t.value = l.from7bitToFloat(r), t.rawValue = r, t.velocity = t.note.release, t.rawVelocity = t.note.rawRelease;
     else if (t.type === "noteon")
-      this.notesState[n] = !0, t.note = new y(
-        o.offsetNumber(
+      this.notesState[n] = !0, t.note = new S(
+        l.offsetNumber(
           n,
-          this.octaveOffset + this.input.octaveOffset + l.octaveOffset
+          this.octaveOffset + this.input.octaveOffset + o.octaveOffset
         ),
         { rawAttack: r }
-      ), t.value = o.from7bitToFloat(r), t.rawValue = r, t.velocity = t.note.attack, t.rawVelocity = t.note.rawAttack;
+      ), t.value = l.from7bitToFloat(r), t.rawValue = r, t.velocity = t.note.attack, t.rawVelocity = t.note.rawAttack;
     else if (t.type === "keyaftertouch")
-      t.note = new y(
-        o.offsetNumber(
+      t.note = new S(
+        l.offsetNumber(
           n,
-          this.octaveOffset + this.input.octaveOffset + l.octaveOffset
+          this.octaveOffset + this.input.octaveOffset + o.octaveOffset
         )
-      ), t.value = o.from7bitToFloat(r), t.rawValue = r, t.identifier = t.note.identifier, t.key = t.note.number, t.rawKey = n;
+      ), t.value = l.from7bitToFloat(r), t.rawValue = r, t.identifier = t.note.identifier, t.key = t.note.number, t.rawKey = n;
     else if (t.type === "controlchange") {
       t.controller = {
         number: n,
-        name: a.CONTROL_CHANGE_MESSAGES[n].name,
-        description: a.CONTROL_CHANGE_MESSAGES[n].description,
-        position: a.CONTROL_CHANGE_MESSAGES[n].position
-      }, t.subtype = t.controller.name || "controller" + n, t.value = o.from7bitToFloat(r), t.rawValue = r;
-      const s = Object.assign({}, t);
-      s.type = `${t.type}-controller${n}`, delete s.subtype, this.emit(s.type, s);
+        name: s.CONTROL_CHANGE_MESSAGES[n].name,
+        description: s.CONTROL_CHANGE_MESSAGES[n].description,
+        position: s.CONTROL_CHANGE_MESSAGES[n].position
+      }, t.subtype = t.controller.name || "controller" + n, t.value = l.from7bitToFloat(r), t.rawValue = r;
+      const i = Object.assign({}, t);
+      i.type = `${t.type}-controller${n}`, delete i.subtype, this.emit(i.type, i);
       const c = Object.assign({}, t);
-      c.type = `${t.type}-` + a.CONTROL_CHANGE_MESSAGES[n].name, delete c.subtype, c.type.indexOf("controller") !== 0 && this.emit(c.type, c), t.message.dataBytes[0] >= 120 && this._parseChannelModeMessage(t), this.parameterNumberEventsEnabled && this._isRpnOrNrpnController(t.message.dataBytes[0]) && this._parseEventForParameterNumber(t);
-    } else t.type === "programchange" ? (t.value = n, t.rawValue = t.value) : t.type === "channelaftertouch" ? (t.value = o.from7bitToFloat(n), t.rawValue = n) : t.type === "pitchbend" ? (t.value = ((r << 7) + n - 8192) / 8192, t.rawValue = (r << 7) + n) : t.type = "unknownmessage";
+      c.type = `${t.type}-` + s.CONTROL_CHANGE_MESSAGES[n].name, delete c.subtype, c.type.indexOf("controller") !== 0 && this.emit(c.type, c), t.message.dataBytes[0] >= 120 && this._parseChannelModeMessage(t), this.parameterNumberEventsEnabled && this._isRpnOrNrpnController(t.message.dataBytes[0]) && this._parseEventForParameterNumber(t);
+    } else t.type === "programchange" ? (t.value = n, t.rawValue = t.value) : t.type === "channelaftertouch" ? (t.value = l.from7bitToFloat(n), t.rawValue = n) : t.type === "pitchbend" ? (t.value = ((r << 7) + n - 8192) / 8192, t.rawValue = (r << 7) + n) : t.type = "unknownmessage";
     this.emit(t.type, t);
   }
   /**
@@ -5812,40 +5812,40 @@ class oe extends N {
    */
   _dispatchParameterNumberEvent(e, t, n, r) {
     e = e === "nrpn" ? "nrpn" : "rpn";
-    const s = {
+    const i = {
       target: r.target,
       timestamp: r.timestamp,
       message: r.message,
       parameterMsb: t,
       parameterLsb: n,
-      value: o.from7bitToFloat(r.message.dataBytes[1]),
+      value: l.from7bitToFloat(r.message.dataBytes[1]),
       rawValue: r.message.dataBytes[1]
     };
-    e === "rpn" ? s.parameter = Object.keys(a.REGISTERED_PARAMETERS).find((E) => a.REGISTERED_PARAMETERS[E][0] === t && a.REGISTERED_PARAMETERS[E][1] === n) : s.parameter = (t << 7) + n;
-    const c = a.CONTROL_CHANGE_MESSAGES[r.message.dataBytes[0]].name;
-    s.type = `${e}-${c}`, this.emit(s.type, s);
-    const d = Object.assign({}, s);
-    d.type === "nrpn-dataincrement" ? d.type = "nrpn-databuttonincrement" : d.type === "nrpn-datadecrement" ? d.type = "nrpn-databuttondecrement" : d.type === "rpn-dataincrement" ? d.type = "rpn-databuttonincrement" : d.type === "rpn-datadecrement" && (d.type = "rpn-databuttondecrement"), this.emit(d.type, d), s.type = e, s.subtype = c, this.emit(s.type, s);
+    e === "rpn" ? i.parameter = Object.keys(s.REGISTERED_PARAMETERS).find((f) => s.REGISTERED_PARAMETERS[f][0] === t && s.REGISTERED_PARAMETERS[f][1] === n) : i.parameter = (t << 7) + n;
+    const c = s.CONTROL_CHANGE_MESSAGES[r.message.dataBytes[0]].name;
+    i.type = `${e}-${c}`, this.emit(i.type, i);
+    const d = Object.assign({}, i);
+    d.type === "nrpn-dataincrement" ? d.type = "nrpn-databuttonincrement" : d.type === "nrpn-datadecrement" ? d.type = "nrpn-databuttondecrement" : d.type === "rpn-dataincrement" ? d.type = "rpn-databuttonincrement" : d.type === "rpn-datadecrement" && (d.type = "rpn-databuttondecrement"), this.emit(d.type, d), i.type = e, i.subtype = c, this.emit(i.type, i);
   }
   /**
    * @deprecated since version 3.
    * @private
    */
   getChannelModeByNumber(e) {
-    return l.validation && (console.warn(
+    return o.validation && (console.warn(
       "The 'getChannelModeByNumber()' method has been moved to the 'Utilities' class."
-    ), e = Math.floor(e)), o.getChannelModeByNumber(e);
+    ), e = Math.floor(e)), l.getChannelModeByNumber(e);
   }
   /**
    * @deprecated since version 3.
    * @private
    */
   getCcNameByNumber(e) {
-    if (l.validation && (console.warn(
+    if (o.validation && (console.warn(
       "The 'getCcNameByNumber()' method has been moved to the 'Utilities' class."
     ), e = parseInt(e), !(e >= 0 && e <= 127)))
       throw new RangeError("Invalid control change number.");
-    return o.getCcNameByNumber(e);
+    return l.getCcNameByNumber(e);
   }
   /**
    * Returns the playing status of the specified note (`true` if the note is currently playing,
@@ -5861,10 +5861,10 @@ class oe extends N {
    * @since version 3.0.0
    */
   getNoteState(e) {
-    e instanceof y && (e = e.identifier);
-    const t = o.guessNoteNumber(
+    e instanceof S && (e = e.identifier);
+    const t = l.guessNoteNumber(
       e,
-      l.octaveOffset + this.input.octaveOffset + this.octaveOffset
+      o.octaveOffset + this.input.octaveOffset + this.octaveOffset
     );
     return this.notesState[t];
   }
@@ -5929,7 +5929,7 @@ class oe extends N {
  * @license Apache-2.0
  * @since 3.0.0
  */
-class W {
+class $ {
   /**
    * Creates a new `Message` object from raw MIDI data.
    *
@@ -5938,7 +5938,7 @@ class W {
    * of integers between `0` and `255`.
    */
   constructor(e) {
-    this.rawData = e, this.data = Array.from(this.rawData), this.statusByte = this.rawData[0], this.rawDataBytes = this.rawData.slice(1), this.dataBytes = this.data.slice(1), this.isChannelMessage = !1, this.isSystemMessage = !1, this.command = void 0, this.channel = void 0, this.manufacturerId = void 0, this.type = void 0, this.statusByte < 240 ? (this.isChannelMessage = !0, this.command = this.statusByte >> 4, this.channel = (this.statusByte & 15) + 1) : (this.isSystemMessage = !0, this.command = this.statusByte), this.isChannelMessage ? this.type = o.getPropertyByValue(a.CHANNEL_MESSAGES, this.command) : this.isSystemMessage && (this.type = o.getPropertyByValue(a.SYSTEM_MESSAGES, this.command)), this.statusByte === a.SYSTEM_MESSAGES.sysex && (this.dataBytes[0] === 0 ? (this.manufacturerId = this.dataBytes.slice(0, 3), this.dataBytes = this.dataBytes.slice(3, this.rawDataBytes.length - 1), this.rawDataBytes = this.rawDataBytes.slice(3, this.rawDataBytes.length - 1)) : (this.manufacturerId = [this.dataBytes[0]], this.dataBytes = this.dataBytes.slice(1, this.dataBytes.length - 1), this.rawDataBytes = this.rawDataBytes.slice(1, this.rawDataBytes.length - 1)));
+    this.rawData = e, this.data = Array.from(this.rawData), this.statusByte = this.rawData[0], this.rawDataBytes = this.rawData.slice(1), this.dataBytes = this.data.slice(1), this.isChannelMessage = !1, this.isSystemMessage = !1, this.command = void 0, this.channel = void 0, this.manufacturerId = void 0, this.type = void 0, this.statusByte < 240 ? (this.isChannelMessage = !0, this.command = this.statusByte >> 4, this.channel = (this.statusByte & 15) + 1) : (this.isSystemMessage = !0, this.command = this.statusByte), this.isChannelMessage ? this.type = l.getPropertyByValue(s.CHANNEL_MESSAGES, this.command) : this.isSystemMessage && (this.type = l.getPropertyByValue(s.SYSTEM_MESSAGES, this.command)), this.statusByte === s.SYSTEM_MESSAGES.sysex && (this.dataBytes[0] === 0 ? (this.manufacturerId = this.dataBytes.slice(0, 3), this.dataBytes = this.dataBytes.slice(3, this.rawDataBytes.length - 1), this.rawDataBytes = this.rawDataBytes.slice(3, this.rawDataBytes.length - 1)) : (this.manufacturerId = [this.dataBytes[0]], this.dataBytes = this.dataBytes.slice(1, this.dataBytes.length - 1), this.rawDataBytes = this.rawDataBytes.slice(1, this.rawDataBytes.length - 1)));
   }
 }
 /**
@@ -5980,7 +5980,7 @@ class W {
  * @extends EventEmitter
  * @license Apache-2.0
  */
-class le extends N {
+class ae extends y {
   /**
    * Creates an `Input` object.
    *
@@ -5989,7 +5989,7 @@ class le extends N {
    */
   constructor(e) {
     super(), this._midiInput = e, this._octaveOffset = 0, this.channels = [];
-    for (let t = 1; t <= 16; t++) this.channels[t] = new oe(this, t);
+    for (let t = 1; t <= 16; t++) this.channels[t] = new se(this, t);
     this._forwarders = [], this._midiInput.onstatechange = this._onStateChange.bind(this), this._midiInput.onmidimessage = this._onMidiMessage.bind(this);
   }
   /**
@@ -6009,7 +6009,7 @@ class le extends N {
    */
   _onStateChange(e) {
     let t = {
-      timestamp: l.time,
+      timestamp: o.time,
       target: this,
       port: this
       // for consistency
@@ -6029,7 +6029,7 @@ class le extends N {
    * @private
    */
   _onMidiMessage(e) {
-    const t = new W(e.data), n = {
+    const t = new $(e.data), n = {
       port: this,
       target: this,
       message: t,
@@ -6090,7 +6090,7 @@ class le extends N {
    * @deprecated since v3.0.0 (moved to 'Utilities' class)
    */
   getChannelModeByNumber() {
-    l.validation && console.warn(
+    o.validation && console.warn(
       "The 'getChannelModeByNumber()' method has been moved to the 'Utilities' class."
     );
   }
@@ -6246,15 +6246,15 @@ class le extends N {
    * [`Listener`](Listener) objects is returned (one for each channel).
    */
   addListener(e, t, n = {}) {
-    if (l.validation && typeof n == "function") {
+    if (o.validation && typeof n == "function") {
       let r = t != null ? [].concat(t) : void 0;
       t = n, n = { channels: r };
     }
-    if (a.CHANNEL_EVENTS.includes(e)) {
-      n.channels === void 0 && (n.channels = a.MIDI_CHANNEL_NUMBERS);
+    if (s.CHANNEL_EVENTS.includes(e)) {
+      n.channels === void 0 && (n.channels = s.MIDI_CHANNEL_NUMBERS);
       let r = [];
-      return o.sanitizeChannels(n.channels).forEach((s) => {
-        r.push(this.channels[s].addListener(e, t, n));
+      return l.sanitizeChannels(n.channels).forEach((i) => {
+        r.push(this.channels[i].addListener(e, t, n));
       }), r;
     } else
       return super.addListener(e, t, n);
@@ -6426,11 +6426,11 @@ class le extends N {
    * [`InputChannel`](InputChannel) already has this listener defined.
    */
   hasListener(e, t, n = {}) {
-    if (l.validation && typeof n == "function") {
+    if (o.validation && typeof n == "function") {
       let r = [].concat(t);
       t = n, n = { channels: r };
     }
-    return a.CHANNEL_EVENTS.includes(e) ? (n.channels === void 0 && (n.channels = a.MIDI_CHANNEL_NUMBERS), o.sanitizeChannels(n.channels).every((r) => this.channels[r].hasListener(e, t))) : super.hasListener(e, t);
+    return s.CHANNEL_EVENTS.includes(e) ? (n.channels === void 0 && (n.channels = s.MIDI_CHANNEL_NUMBERS), l.sanitizeChannels(n.channels).every((r) => this.channels[r].hasListener(e, t))) : super.hasListener(e, t);
   }
   /**
    * Removes the specified event listener. If no listener is specified, all listeners matching the
@@ -6458,15 +6458,15 @@ class le extends N {
    * remaining times to be executed.
    */
   removeListener(e, t, n = {}) {
-    if (l.validation && typeof n == "function") {
+    if (o.validation && typeof n == "function") {
       let r = [].concat(t);
       t = n, n = { channels: r };
     }
-    if (n.channels === void 0 && (n.channels = a.MIDI_CHANNEL_NUMBERS), e == null)
-      return o.sanitizeChannels(n.channels).forEach((r) => {
+    if (n.channels === void 0 && (n.channels = s.MIDI_CHANNEL_NUMBERS), e == null)
+      return l.sanitizeChannels(n.channels).forEach((r) => {
         this.channels[r] && this.channels[r].removeListener();
       }), super.removeListener();
-    a.CHANNEL_EVENTS.includes(e) ? o.sanitizeChannels(n.channels).forEach((r) => {
+    s.CHANNEL_EVENTS.includes(e) ? l.sanitizeChannels(n.channels).forEach((r) => {
       this.channels[r].removeListener(e, t, n);
     }) : super.removeListener(e, t, n);
   }
@@ -6493,7 +6493,7 @@ class le extends N {
    */
   addForwarder(e, t = {}) {
     let n;
-    return e instanceof Y ? n = e : n = new Y(e, t), this._forwarders.push(n), n;
+    return e instanceof z ? n = e : n = new z(e, t), this._forwarders.push(n), n;
   }
   /**
    * Removes the specified [`Forwarder`](Forwarder) object from the input.
@@ -6599,7 +6599,7 @@ class le extends N {
    * @deprecated since v3.0.0 (moved to 'InputChannel' class)
    */
   get nrpnEventsEnabled() {
-    return l.validation && console.warn("The 'nrpnEventsEnabled' property has been moved to the 'InputChannel' class."), !1;
+    return o.validation && console.warn("The 'nrpnEventsEnabled' property has been moved to the 'InputChannel' class."), !1;
   }
 }
 /**
@@ -6622,7 +6622,7 @@ class le extends N {
  * @extends EventEmitter
  * @license Apache-2.0
  */
-let ge = class extends N {
+let ye = class extends y {
   /**
    * The WebMidi class is a singleton and you cannot instantiate it directly. It has already been
    * instantiated for you.
@@ -6630,8 +6630,8 @@ let ge = class extends N {
   constructor() {
     super(), this.defaults = {
       note: {
-        attack: o.from7bitToFloat(64),
-        release: o.from7bitToFloat(64),
+        attack: l.from7bitToFloat(64),
+        release: l.from7bitToFloat(64),
         duration: 1 / 0
       }
     }, this.interface = null, this.validation = !0, this._inputs = [], this._disconnectedInputs = [], this._outputs = [], this._disconnectedOutputs = [], this._stateChangeQueue = [], this._octaveOffset = 0;
@@ -6712,7 +6712,7 @@ let ge = class extends N {
    * @throws {Error} Jazz-Plugin must be installed to use WebMIDIAPIShim.
    */
   async enable(e = {}, t = !1) {
-    if (o.isNode)
+    if (l.isNode)
       try {
         window.navigator;
       } catch {
@@ -6734,7 +6734,7 @@ let ge = class extends N {
       timestamp: this.time,
       target: this,
       type: "midiaccessgranted"
-    }, s = {
+    }, i = {
       timestamp: this.time,
       target: this,
       type: "enabled"
@@ -6754,7 +6754,7 @@ let ge = class extends N {
     } catch (c) {
       return n.error = c, this.emit("error", n), typeof e.callback == "function" && e.callback(c), Promise.reject(c);
     }
-    return this.emit("enabled", s), typeof e.callback == "function" && e.callback(), Promise.resolve(this);
+    return this.emit("enabled", i), typeof e.callback == "function" && e.callback(), Promise.resolve(this);
   }
   /**
    * Completely disables **WebMidi.js** by unlinking the MIDI subsystem's interface and closing all
@@ -6911,21 +6911,21 @@ let ge = class extends N {
   noteNameToNumber(e) {
     return this.validation && console.warn(
       "The noteNameToNumber() method is deprecated. Use Utilities.toNoteNumber() instead."
-    ), o.toNoteNumber(e, this.octaveOffset);
+    ), l.toNoteNumber(e, this.octaveOffset);
   }
   /**
    * @private
    * @deprecated since 3.0.0, use Utilities.getNoteDetails() instead.
    */
   getOctave(e) {
-    return this.validation && (console.warn("The getOctave()is deprecated. Use Utilities.getNoteDetails() instead"), e = parseInt(e)), !isNaN(e) && e >= 0 && e <= 127 ? o.getNoteDetails(o.offsetNumber(e, this.octaveOffset)).octave : !1;
+    return this.validation && (console.warn("The getOctave()is deprecated. Use Utilities.getNoteDetails() instead"), e = parseInt(e)), !isNaN(e) && e >= 0 && e <= 127 ? l.getNoteDetails(l.offsetNumber(e, this.octaveOffset)).octave : !1;
   }
   /**
    * @private
    * @deprecated since 3.0.0, use Utilities.sanitizeChannels() instead.
    */
   sanitizeChannels(e) {
-    return this.validation && console.warn("The sanitizeChannels() method has been moved to the utilities class."), o.sanitizeChannels(e);
+    return this.validation && console.warn("The sanitizeChannels() method has been moved to the utilities class."), l.sanitizeChannels(e);
   }
   /**
    * @private
@@ -6934,7 +6934,7 @@ let ge = class extends N {
   toMIDIChannels(e) {
     return this.validation && console.warn(
       "The toMIDIChannels() method has been deprecated. Use Utilities.sanitizeChannels() instead."
-    ), o.sanitizeChannels(e);
+    ), l.sanitizeChannels(e);
   }
   /**
    * @private
@@ -6943,7 +6943,7 @@ let ge = class extends N {
   guessNoteNumber(e) {
     return this.validation && console.warn(
       "The guessNoteNumber() method has been deprecated. Use Utilities.guessNoteNumber() instead."
-    ), o.guessNoteNumber(e, this.octaveOffset);
+    ), l.guessNoteNumber(e, this.octaveOffset);
   }
   /**
    * @private
@@ -6952,7 +6952,7 @@ let ge = class extends N {
   getValidNoteArray(e, t = {}) {
     return this.validation && console.warn(
       "The getValidNoteArray() method has been moved to the Utilities.buildNoteArray()"
-    ), o.buildNoteArray(e, t);
+    ), l.buildNoteArray(e, t);
   }
   /**
    * @private
@@ -6961,7 +6961,7 @@ let ge = class extends N {
   convertToTimestamp(e) {
     return this.validation && console.warn(
       "The convertToTimestamp() method has been moved to Utilities.toTimestamp()."
-    ), o.toTimestamp(e);
+    ), l.toTimestamp(e);
   }
   /**
    * @return {Promise<void>}
@@ -7009,13 +7009,13 @@ let ge = class extends N {
     if (!this.interface) return;
     for (let t = this._inputs.length - 1; t >= 0; t--) {
       const n = this._inputs[t];
-      Array.from(this.interface.inputs.values()).find((s) => s === n._midiInput) || (this._disconnectedInputs.push(n), this._inputs.splice(t, 1));
+      Array.from(this.interface.inputs.values()).find((i) => i === n._midiInput) || (this._disconnectedInputs.push(n), this._inputs.splice(t, 1));
     }
     let e = [];
     return this.interface.inputs.forEach((t) => {
       if (!this._inputs.find((n) => n._midiInput === t)) {
         let n = this._disconnectedInputs.find((r) => r._midiInput === t);
-        n || (n = new le(t)), this._inputs.push(n), e.push(n.open());
+        n || (n = new ae(t)), this._inputs.push(n), e.push(n.open());
       }
     }), Promise.all(e);
   }
@@ -7026,13 +7026,13 @@ let ge = class extends N {
     if (!this.interface) return;
     for (let t = this._outputs.length - 1; t >= 0; t--) {
       const n = this._outputs[t];
-      Array.from(this.interface.outputs.values()).find((s) => s === n._midiOutput) || (this._disconnectedOutputs.push(n), this._outputs.splice(t, 1));
+      Array.from(this.interface.outputs.values()).find((i) => i === n._midiOutput) || (this._disconnectedOutputs.push(n), this._outputs.splice(t, 1));
     }
     let e = [];
     return this.interface.outputs.forEach((t) => {
       if (!this._outputs.find((n) => n._midiOutput === t)) {
         let n = this._disconnectedOutputs.find((r) => r._midiOutput === t);
-        n || (n = new P(t)), this._outputs.push(n), e.push(n.open());
+        n || (n = new x(t)), this._outputs.push(n), e.push(n.open());
       }
     }), Promise.all(e);
   }
@@ -7081,14 +7081,14 @@ let ge = class extends N {
    * @deprecated
    */
   get isNode() {
-    return this.validation && console.warn("WebMidi.isNode has been deprecated. Use Utilities.isNode instead."), o.isNode;
+    return this.validation && console.warn("WebMidi.isNode has been deprecated. Use Utilities.isNode instead."), l.isNode;
   }
   /**
    * @private
    * @deprecated
    */
   get isBrowser() {
-    return this.validation && console.warn("WebMidi.isBrowser has been deprecated. Use Utilities.isBrowser instead."), o.isBrowser;
+    return this.validation && console.warn("WebMidi.isBrowser has been deprecated. Use Utilities.isBrowser instead."), l.isBrowser;
   }
   /**
    * An integer to offset the octave of notes received from external devices or sent to external
@@ -7195,7 +7195,7 @@ let ge = class extends N {
   get CHANNEL_EVENTS() {
     return this.validation && console.warn(
       "The CHANNEL_EVENTS enum has been moved to Enumerations.CHANNEL_EVENTS."
-    ), a.CHANNEL_EVENTS;
+    ), s.CHANNEL_EVENTS;
   }
   /**
    * @private
@@ -7204,7 +7204,7 @@ let ge = class extends N {
   get MIDI_SYSTEM_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_SYSTEM_MESSAGES enum has been moved to Enumerations.SYSTEM_MESSAGES."
-    ), a.SYSTEM_MESSAGES;
+    ), s.SYSTEM_MESSAGES;
   }
   /**
    * @private
@@ -7213,7 +7213,7 @@ let ge = class extends N {
   get MIDI_CHANNEL_MODE_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_CHANNEL_MODE_MESSAGES enum has been moved to Enumerations.CHANNEL_MODE_MESSAGES."
-    ), a.CHANNEL_MODE_MESSAGES;
+    ), s.CHANNEL_MODE_MESSAGES;
   }
   /**
    * @private
@@ -7222,7 +7222,7 @@ let ge = class extends N {
   get MIDI_CONTROL_CHANGE_MESSAGES() {
     return this.validation && console.warn(
       "The MIDI_CONTROL_CHANGE_MESSAGES enum has been replaced by the Enumerations.CONTROL_CHANGE_MESSAGES array."
-    ), a.MIDI_CONTROL_CHANGE_MESSAGES;
+    ), s.MIDI_CONTROL_CHANGE_MESSAGES;
   }
   /**
    * @deprecated since 3.0.0. Use Enumerations.REGISTERED_PARAMETERS instead.
@@ -7231,7 +7231,7 @@ let ge = class extends N {
   get MIDI_REGISTERED_PARAMETER() {
     return this.validation && console.warn(
       "The MIDI_REGISTERED_PARAMETER enum has been moved to Enumerations.REGISTERED_PARAMETERS."
-    ), a.REGISTERED_PARAMETERS;
+    ), s.REGISTERED_PARAMETERS;
   }
   /**
    * @deprecated since 3.0.0.
@@ -7241,189 +7241,290 @@ let ge = class extends N {
     return this.validation && console.warn("The NOTES enum has been deprecated."), ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   }
 };
-const l = new ge();
-l.constructor = null;
-const Ne = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const o = new ye();
+o.constructor = null;
+const we = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  Enumerations: a,
-  Forwarder: Y,
-  Input: le,
-  InputChannel: oe,
-  Message: W,
-  Note: y,
-  Output: P,
-  OutputChannel: ae,
-  Utilities: o,
-  WebMidi: l
-}, Symbol.toStringTag, { value: "Module" })), { WebMidi: f } = Ne;
-function ye() {
+  Enumerations: s,
+  Forwarder: z,
+  Input: ae,
+  InputChannel: se,
+  Message: $,
+  Note: S,
+  Output: x,
+  OutputChannel: ie,
+  Utilities: l,
+  WebMidi: o
+}, Symbol.toStringTag, { value: "Module" }));
+function R(a) {
+  return a.map((e) => `'${e.name}'`).join(" | ");
+}
+function G(a, e) {
+  if (typeof a == "number")
+    return e[a];
+  const t = (i) => e.find((c) => c.name.includes(i));
+  if (typeof a == "string")
+    return t(a);
+  const r = t("IAC") ?? e[0];
+  if (!r)
+    throw e.length ? new Error(`🔌 Default MIDI device not found. Use one of ${R(e)}`) : new Error("🔌 No MIDI devices found. Connect a device or enable IAC Driver.");
+  return r;
+}
+class _e {
+  /**
+   * Constructs a new Midi input device
+   * @param {string | number} input MIDI device name or index defaulting to 0
+   */
+  constructor(e) {
+    this.input = e, this.stateKey = typeof e == "string" ? e : void 0, this._refs = {}, this._refsByChan = {}, this._loadAllStates(), this.initialDevice = this._startDeviceListener();
+  }
+  /**
+   * Implementation for the cc() factory function tied to this specific input.
+   * @param {number} cc MIDI CC number
+   * @param {number | undefined} chan MIDI channel (1-16) or undefined for all channels
+   * @returns {Pattern}
+   */
+  createCC(e, t) {
+    const n = t === void 0 ? this._refs : this._refsByChan[t];
+    if (!(e in n)) {
+      const r = this._loadState(t);
+      n[e] = r[e] || 0;
+    }
+    return he(() => n[e]);
+  }
+  _startDeviceListener() {
+    const e = G(this.input, o.inputs);
+    return (async () => {
+      const t = this._onMidiMessage.bind(this);
+      let n = e;
+      for (; ; ) {
+        n || (n = await this._waitForDevice()), await new Promise((r) => setTimeout(r, 2e3));
+        try {
+          this._sendAllStates(n);
+        } catch (r) {
+          console.error("midiin: failed to send last state on connect:", n.name, r);
+        }
+        n.addListener("midimessage", t), await this._waitForDeviceDisconnect(n), n.removeListener("midimessage", t), n = null;
+      }
+    })(), e;
+  }
+  // Returns a promise that resolves when the specified device is connected
+  _waitForDevice() {
+    return new Promise((e) => {
+      const t = () => {
+        const n = G(this.input, o.inputs);
+        n && (w(`[midi] device reconnected: ${n.name}`), o.removeListener("connected", t), e(n));
+      };
+      o.addListener("connected", t);
+    });
+  }
+  // Returns a promise that resolves when the specified device is disconnected
+  _waitForDeviceDisconnect(e) {
+    return new Promise((t) => {
+      const n = (r) => {
+        r.port.name === e.name && (w(`[midi] device disconnected: ${e.name}`), o.removeListener("disconnected", n), t());
+      };
+      o.addListener("disconnected", n);
+    });
+  }
+  _onMidiMessage(e) {
+    const t = e.dataBytes[0], n = e.dataBytes[1], r = e.message.channel, i = n / 127;
+    this._refs[t] = i, this._refsByChan[r] ??= {}, this._refsByChan[r][t] = i, this._saveState(void 0, t, i), this._saveState(r, t, i);
+  }
+  _loadAllStates() {
+    Object.assign(this._refs, this._loadState(void 0));
+    for (let e = 1; e <= 16; e++)
+      this._refsByChan[e] ??= {}, Object.assign(this._refsByChan[e], this._loadState(e));
+  }
+  _loadState(e) {
+    if (!this.stateKey)
+      return {};
+    const t = localStorage.getItem(
+      `strudel-midin-${this.stateKey}-chan${e !== void 0 ? e : "all"}`
+    );
+    if (!t)
+      return {};
+    try {
+      return JSON.parse(t);
+    } catch (n) {
+      return console.warn(
+        `Failed to parse MIDI state from localStorage for input "${this.stateKey}" and channel "${e}"`,
+        t,
+        n
+      ), {};
+    }
+  }
+  _saveState(e, t, n) {
+    if (!this.stateKey)
+      return;
+    const r = this._loadState(e);
+    r[t] = n, localStorage.setItem(
+      `strudel-midin-${this.stateKey}-chan${e !== void 0 ? e : "all"}`,
+      JSON.stringify(r)
+    );
+  }
+  // Send CC values back to device to restore encoders and motorized sliders
+  _sendAllStates(e) {
+    const t = o.outputs.find((n) => n.name === e.name);
+    if (t)
+      for (const [n, r] of Object.entries(this._refsByChan)) {
+        const i = Number(n);
+        for (const [c, d] of Object.entries(r)) {
+          const f = Number(c), E = Math.round(d * 127);
+          t.sendControlChange(f, E, i);
+        }
+      }
+  }
+}
+const { WebMidi: h } = we;
+function Se() {
   return typeof navigator.requestMIDIAccess == "function";
 }
-function v(i) {
-  return i.map((e) => `'${e.name}'`).join(" | ");
-}
-function ce(i = {}) {
-  const { onReady: e, onConnected: t, onDisconnected: n, onEnabled: r } = i;
-  if (!f.enabled) {
-    if (!ye())
+function oe(a = {}) {
+  const { onReady: e, onConnected: t, onDisconnected: n, onEnabled: r } = a;
+  if (!h.enabled) {
+    if (!Se())
       throw new Error("Your Browser does not support WebMIDI.");
-    return f.addListener("connected", () => {
-      t?.(f);
-    }), f.addListener("enabled", () => {
-      r?.(f);
-    }), f.addListener("disconnected", (s) => {
-      n?.(f, s);
-    }), new Promise((s, c) => {
-      if (f.enabled) {
-        s(f);
+    return h.addListener("connected", () => {
+      t?.(h);
+    }), h.addListener("enabled", () => {
+      r?.(h);
+    }), h.addListener("disconnected", (i) => {
+      n?.(h, i);
+    }), new Promise((i, c) => {
+      if (h.enabled) {
+        i(h);
         return;
       }
-      f.enable(
+      h.enable(
         (d) => {
-          d && c(d), e?.(f), s(f);
+          d && c(d), e?.(h), i(h);
         },
         { sysex: !0 }
       );
     });
   }
 }
-function $(i, e) {
-  if (!e.length)
-    throw new Error("🔌 No MIDI devices found. Connect a device or enable IAC Driver.");
-  if (typeof i == "number")
-    return e[i];
-  const t = (s) => e.find((c) => c.name.includes(s));
-  if (typeof i == "string")
-    return t(i);
-  const n = t("IAC"), r = n ?? e[0];
-  if (!r)
-    throw new Error(
-      `🔌 MIDI device '${r || ""}' not found. Use one of ${v(e)}`
-    );
-  return n ?? e[0];
-}
-typeof window < "u" && window.addEventListener("message", (i) => {
-  f?.enabled && i.data === "strudel-stop" && f.outputs.forEach((e) => e.sendStop());
+typeof window < "u" && window.addEventListener("message", (a) => {
+  h?.enabled && a.data === "strudel-stop" && h.outputs.forEach((e) => e.sendStop());
 });
-const T = /* @__PURE__ */ new Map();
-function de(i) {
+const D = /* @__PURE__ */ new Map();
+function le(a) {
   return Object.fromEntries(
-    Object.entries(i).map(([e, t]) => (typeof t == "number" && (t = { ccn: t }), [re(e), t]))
+    Object.entries(a).map(([e, t]) => (typeof t == "number" && (t = { ccn: t }), [te(e), t]))
   );
 }
-function we(i, e = "") {
-  if (!i.startsWith("github:"))
+function Me(a, e = "") {
+  if (!a.startsWith("github:"))
     throw new Error('expected "github:" at the start of pseudoUrl');
-  let [t, n] = i.split("github:");
+  let [t, n] = a.split("github:");
   return n = n.endsWith("/") ? n.slice(0, -1) : n, n.split("/").length === 2 && (n += "/main"), `https://raw.githubusercontent.com/${n}/${e}`;
 }
-function Oe(i) {
-  T.set("default", de(i));
+function Le(a) {
+  D.set("default", le(a));
 }
 let V = {};
-async function Be(i) {
-  typeof i == "string" && (i.startsWith("github:") && (i = we(i, "midimap.json")), V[i] || (V[i] = fetch(i).then((e) => e.json())), i = await V[i]), typeof i == "object" && Object.entries(i).forEach(([e, t]) => T.set(e, de(t)));
+async function Ue(a) {
+  typeof a == "string" && (a.startsWith("github:") && (a = Me(a, "midimap.json")), V[a] || (V[a] = fetch(a).then((e) => e.json())), a = await V[a]), typeof a == "object" && Object.entries(a).forEach(([e, t]) => D.set(e, le(t)));
 }
-const De = /* @__PURE__ */ new Map();
-function _e(i = 0, e = 0, t = 1, n = 1) {
+const Pe = /* @__PURE__ */ new Map();
+function Ae(a = 0, e = 0, t = 1, n = 1) {
   if (e === t)
     throw new Error("min and max cannot be the same value");
-  let r = (i - e) / (t - e);
+  let r = (a - e) / (t - e);
   return r = Math.min(1, Math.max(0, r)), Math.pow(r, n);
 }
-function Se(i, e) {
-  return Object.keys(e).filter((t) => !!i[re(t)]).map((t) => {
-    const { ccn: n, min: r = 0, max: s = 1, exp: c = 1 } = i[t], d = _e(e[t], r, s, c);
+const ce = navigator?.userAgent?.includes("Firefox");
+function N(a, e) {
+  if (ce) {
+    const t = ee().getAudioContextTime(a);
+    if (!t) {
+      w("[midi]: skip event, not ready");
+      return;
+    }
+    ue(() => e(void 0), t);
+  } else
+    e(a);
+}
+function Ie(a, e) {
+  return Object.keys(e).filter((t) => !!a[te(t)]).map((t) => {
+    const { ccn: n, min: r = 0, max: i = 1, exp: c = 1 } = a[t], d = Ae(e[t], r, i, c);
     return { ccn: n, ccv: d };
   });
 }
-function z(i, e, t, n, r) {
+function j(a, e, t, n, r) {
   if (typeof e != "number" || e < 0 || e > 1)
     throw new Error("expected ccv to be a number between 0 and 1");
-  if (!["string", "number"].includes(typeof i))
+  if (!["string", "number"].includes(typeof a))
     throw new Error("expected ccn to be a number or a string");
-  const s = Math.round(e * 127);
-  b(() => {
-    t.sendControlChange(i, s, n);
-  }, r);
+  const i = Math.round(e * 127);
+  N(r, (c) => t.sendControlChange(a, i, { channels: n, time: c }));
 }
-function J(i, e, t, n) {
-  if (typeof i != "number" || i < 0 || i > 127)
+function K(a, e, t, n) {
+  if (typeof a != "number" || a < 0 || a > 127)
     throw new Error("expected progNum (program change) to be a number between 0 and 127");
-  b(() => {
-    e.sendProgramChange(i, t);
-  }, n);
+  N(n, (r) => e.sendProgramChange(a, { channels: t, time: r }));
 }
-function ee(i, e, t, n) {
-  if (Array.isArray(i)) {
-    if (!i.every((r) => Number.isInteger(r) && r >= 0 && r <= 255))
+function J(a, e, t, n) {
+  if (Array.isArray(a)) {
+    if (!a.every((r) => Number.isInteger(r) && r >= 0 && r <= 255))
       throw new Error("all sysexid bytes must be integers between 0 and 255");
-  } else if (!Number.isInteger(i) || i < 0 || i > 255)
+  } else if (!Number.isInteger(a) || a < 0 || a > 255)
     throw new Error("A:sysexid must be an number between 0 and 255 or an array of such integers");
   if (!Array.isArray(e))
     throw new Error("expected sysex to be an array of numbers (0-255)");
   if (!e.every((r) => Number.isInteger(r) && r >= 0 && r <= 255))
     throw new Error("all sysex bytes must be integers between 0 and 255");
-  b(() => {
-    t.sendSysex(i, e);
-  }, n);
+  N(n, (r) => t.sendSysex(a, e, { time: r }));
 }
-function Me(i, e, t, n, r) {
-  if (Array.isArray(i)) {
-    if (!i.every((s) => Number.isInteger(s) && s >= 0 && s <= 255))
+function Ce(a, e, t, n, r) {
+  if (Array.isArray(a)) {
+    if (!a.every((i) => Number.isInteger(i) && i >= 0 && i <= 255))
       throw new Error("all nrpnn bytes must be integers between 0 and 255");
   } else if (!Number.isInteger(e) || e < 0 || e > 255)
     throw new Error("A:sysexid must be an number between 0 and 255 or an array of such integers");
-  b(() => {
-    t.sendNRPN(i, e, n);
-  }, r);
+  N(r, (i) => t.sendNrpnValue(a, e, { channels: n, time: i }));
 }
-function Ae(i, e, t, n) {
-  if (typeof i != "number" || i < -1 || i > 1)
+function ve(a, e, t, n) {
+  if (typeof a != "number" || a < -1 || a > 1)
     throw new Error("expected midibend to be a number between -1 and 1");
-  b(() => {
-    e.sendPitchBend(i, t);
-  }, n);
+  N(n, (r) => e.sendPitchBend(a, { channels: t, time: r }));
 }
-function Ie(i, e, t, n) {
-  if (typeof i != "number" || i < 0 || i > 1)
+function Re(a, e, t, n) {
+  if (typeof a != "number" || a < 0 || a > 1)
     throw new Error("expected miditouch to be a number between 0 and 1");
-  b(() => {
-    e.sendChannelAftertouch(i, t);
-  }, n);
+  N(n, (r) => e.sendChannelAftertouch(a, { channels: t, time: r }));
 }
-function Ce(i, e, t, n, r, s) {
-  if (i == null || i === "")
+function Te(a, e, t, n, r, i) {
+  if (a == null || a === "")
     throw new Error("note cannot be null or empty");
   if (e != null && (typeof e != "number" || e < 0 || e > 1))
     throw new Error("velocity must be a number between 0 and 1");
   if (t != null && (typeof t != "number" || t < 0))
     throw new Error("duration must be a positive number");
-  const c = typeof i == "number" ? i : fe(i), d = new y(c, { attack: e, duration: t });
-  b(() => {
-    n.playNote(d, r);
-  }, s);
+  const c = typeof a == "number" ? a : me(a), d = new S(c, { attack: e });
+  N(i, (f) => n.sendNoteOn(d, { channels: r, time: f })), N(i + t, (f) => n.sendNoteOff(d, { channels: r, time: f }));
 }
-te.prototype.midi = function(i, e = {}) {
-  if (ne(i))
+X.prototype.midi = function(a, e = {}) {
+  if (Z(a))
     throw new Error(
-      `.midi does not accept Pattern input for midiport. Make sure to pass device name with single quotes. Example: .midi('${f.outputs?.[0]?.name || "IAC Driver Bus 1"}')`
+      `.midi does not accept Pattern input for midiport. Make sure to pass device name with single quotes. Example: .midi('${h.outputs?.[0]?.name || "IAC Driver Bus 1"}')`
     );
-  if (typeof i == "object") {
-    const { port: n, isController: r = !1, ...s } = i;
+  if (typeof a == "object") {
+    const { port: n, isController: r = !1, ...i } = a;
     e = {
       isController: r,
-      ...s,
+      ...i,
       ...e
       // Keep any options passed separately
-    }, i = n;
+    }, a = n;
   }
   let t = {
     // Default configuration values
     isController: !1,
     // Disable sending notes for midi controllers
-    noteOffsetMs: 10,
-    // Default note-off offset to prevent glitching in ms
+    noteOffsetMs: ce ? 10 : 1,
+    // Default note-off offset to prevent glitching in ms. firefox needs more slack
     midichannel: 1,
     // Default MIDI channel
     velocity: 0.9,
@@ -7432,157 +7533,146 @@ te.prototype.midi = function(i, e = {}) {
     // Default gain
     midimap: "default",
     // Default MIDI map
-    midiport: i,
+    midiport: a,
     // Store the port in the config
     ...e
     // Override defaults with provided options
   };
-  return ce({
+  return oe({
     onEnabled: ({ outputs: n }) => {
-      const r = $(t.midiport, n), s = n.filter((c) => c.name !== r.name);
-      I(
-        `Midi enabled! Using "${r.name}". ${s?.length ? `Also available: ${v(s)}` : ""}`
+      const r = G(t.midiport, n), i = n.filter((c) => c.name !== r.name);
+      w(
+        `Midi enabled! Using "${r.name}". ${i?.length ? `Also available: ${R(i)}` : ""}`
       );
     },
-    onDisconnected: ({ outputs: n }) => I(`Midi device disconnected! Available: ${v(n)}`)
-  }), this.onTrigger((n, r, s, c) => {
-    if (!f.enabled) {
-      I("Midi not enabled");
+    onDisconnected: ({ outputs: n }) => w(`Midi device disconnected! Available: ${R(n)}`)
+  }), fe(), this.sortHapsByPart().onSchedule((n, r, i) => {
+    if (!h.enabled) {
+      w("Midi not enabled");
+      return;
+    }
+    const c = ee().getPerformanceTime(r);
+    if (!c) {
+      w("[midi] clockbridge not ready");
       return;
     }
     n.ensureObjectValue();
     let {
       note: d,
-      nrpnn: E,
-      nrpv: w,
-      ccn: g,
-      ccv: p,
+      nrpnn: f,
+      nrpv: E,
+      ccn: A,
+      ccv: g,
       midichan: m = t.midichannel,
-      midicmd: h,
+      midicmd: u,
       midibend: _,
-      miditouch: C,
-      polyTouch: x,
-      gain: O = t.gain,
-      velocity: S = t.velocity,
-      progNum: M,
-      sysexid: G,
-      sysexdata: q,
-      midimap: B = t.midimap,
-      midiport: K = t.midiport
+      miditouch: M,
+      polyTouch: H,
+      gain: L = t.gain,
+      velocity: I = t.velocity,
+      progNum: T,
+      sysexid: C,
+      sysexdata: k,
+      midimap: U = t.midimap,
+      midiport: Y = t.midiport
     } = n.value;
-    const u = $(K, f.outputs);
-    if (!u) {
-      I(
-        `[midi] midiport "${K}" not found! available: ${f.outputs.map((R) => `'${R.name}'`).join(", ")}`
+    const p = G(Y, h.outputs);
+    if (!p) {
+      w(
+        `[midi] midiport "${Y}" not found! available: ${h.outputs.map((b) => `'${b.name}'`).join(", ")}`
       );
       return;
     }
-    if (S = O * S, T.has(B) ? Se(T.get(B), n.value).forEach(({ ccn: H, ccv: k }) => z(H, k, u, m, c)) : B !== "default" && I(`[midi] midimap "${B}" not found! Available maps: ${[...T.keys()].join(", ")}`), d !== void 0 && !t.isController) {
-      const R = n.duration.valueOf() / s * 1e3 - t.noteOffsetMs;
-      Ce(d, S, R, u, m, c);
+    if (I = L * I, D.has(U) ? Ie(D.get(U), n.value).forEach(({ ccn: O, ccv: B }) => j(O, B, p, m, c)) : U !== "default" && w(`[midi] midimap "${U}" not found! Available maps: ${[...D.keys()].join(", ")}`), d !== void 0 && !t.isController) {
+      const b = n.duration.valueOf() / i * 1e3, O = Math.min(t.noteOffsetMs, b / 2), B = b - O;
+      Te(d, I, B, p, m, c);
     }
-    if (M !== void 0 && J(M, u, m, c), G !== void 0 && q !== void 0 && ee(G, q, u, c), p !== void 0 && g !== void 0 && z(g, p, u, m, c), E !== void 0 && w !== void 0 && Me(E, w, u, m, c), _ !== void 0 && Ae(_, u, m, c), C !== void 0 && Ie(C, u, m, c), n.whole.begin + 0 === 0 && b(() => {
-      u.sendStart();
-    }, c), ["clock", "midiClock"].includes(h))
-      b(() => {
-        u.sendClock();
-      }, c);
-    else if (["start"].includes(h))
-      b(() => {
-        u.sendStart();
-      }, c);
-    else if (["stop"].includes(h))
-      b(() => {
-        u.sendStop();
-      }, c);
-    else if (["continue"].includes(h))
-      b(() => {
-        u.sendContinue();
-      }, c);
-    else if (Array.isArray(h)) {
-      if (h[0] === "progNum")
-        J(h[1], u, m, c);
-      else if (h[0] === "cc")
-        h.length === 2 && z(h[0], h[1] / 127, u, m, c);
-      else if (h[0] === "sysex" && h.length === 3) {
-        const [R, H, k] = h;
-        ee(H, k, u, c);
+    if (T !== void 0 && K(T, p, m, c), C !== void 0 && k !== void 0 && J(C, k, p, c), g !== void 0 && A !== void 0 && j(A, g, p, m, c), f !== void 0 && E !== void 0 && Ce(f, E, p, m, c), _ !== void 0 && ve(_, p, m, c), M !== void 0 && Re(M, p, m, c), n.whole.begin + 0 === 0 && N(c, (b) => p.sendStart({ time: b })), ["clock", "midiClock"].includes(u))
+      N(c, (b) => p.sendClock({ time: b }));
+    else if (["start"].includes(u))
+      N(c, (b) => p.sendStart({ time: b }));
+    else if (["stop"].includes(u))
+      N(c, (b) => p.sendStop({ time: b }));
+    else if (["continue"].includes(u))
+      N(c, (b) => p.sendContinue({ time: b }));
+    else if (Array.isArray(u)) {
+      if (u[0] === "progNum")
+        K(u[1], p, m, c);
+      else if (u[0] === "cc")
+        u.length === 2 && j(u[0], u[1] / 127, p, m, c);
+      else if (u[0] === "sysex" && u.length === 3) {
+        const [b, O, B] = u;
+        J(O, B, p, c);
       }
     }
   });
 };
-async function he(i) {
-  if (ne(i))
+async function de(a) {
+  if (Z(a))
     throw new Error(
-      `[midi] Midi input cannot be a pattern. Make sure to pass device name with single quotes. Example: midin('${f.outputs?.[0]?.name || "IAC Driver Bus 1"}')`
+      `[midi] Midi input cannot be a pattern. Make sure to pass device name with single quotes. Example: midin('${h.outputs?.[0]?.name || "IAC Driver Bus 1"}')`
     );
-  const e = await ce(), t = $(i, f.inputs);
-  if (!t)
-    throw new Error(
-      `[midi] Midi device "${i}" not found.. connected devices: ${v(f.inputs)}`
-    );
-  if (e) {
-    const n = f.inputs.filter((r) => r.name !== t.name);
-    I(
-      `[midi] Midi enabled! Using "${t.name}". ${n?.length ? `Also available: ${v(n)}` : ""}`
+  const e = await oe(), t = Q[a] || new _e(a);
+  if (Q[a] = t, e) {
+    const n = t.initialDevice, r = h.inputs.filter((i) => i.name !== n.name);
+    w(
+      n ? `[midi] Midi enabled! Using "${n.name}". ${r?.length ? `Also available: ${R(r)}` : ""}` : `[midi] Midi enabled! Waiting for device "${a}"... Currently connected devices: ${R(h.inputs)}`
     );
   }
   return t;
 }
-let D = {};
-const j = {}, U = {};
-async function Ue(i) {
-  const e = await he(i);
-  j[i] ??= {}, U[i] ??= {};
-  const t = (n, r) => r !== void 0 ? Q(() => U[i][n]?.[r] || 0) : Q(() => j[i][n] || 0);
-  return D[i] && e.removeListener("midimessage", D[i]), D[i] = (n) => {
-    const [r, s] = n.dataBytes, c = n.message.channel, d = s / 127;
-    U[i][r] ??= {}, U[i][r][c] = d, j[i][r] = d;
-  }, e.addListener("midimessage", D[i]), t;
+const Q = {};
+async function xe(a) {
+  const e = await de(a);
+  return e.createCC.bind(e);
 }
-const A = {}, L = {};
-function Re(i, e, t, n) {
-  const r = ie(), s = se();
-  if (!r || !s)
+const v = {}, P = {};
+function Oe(a, e, t, n) {
+  const r = ne(), i = re();
+  if (!r || !i)
     return !1;
-  const c = t + n, d = 1e-6, w = r.queryArc(c - d, c + d, { _cps: e }).filter((p) => p.value?.midikey?.startsWith(`${i}_`)), g = pe().currentTime;
-  return w.length ? (w.forEach((p) => {
-    if (!p.hasOnset())
+  const c = t + n, d = 1e-6, E = r.queryArc(c - d, c + d, { _cps: e }).filter((g) => g.value?.midikey?.startsWith(`${a}_`)), A = ge().currentTime;
+  return E.length ? (E.forEach((g) => {
+    if (!g.hasOnset())
       return;
-    const m = g + (p.whole.begin - t) / e, h = p.duration / e;
-    s(p, m - g, h, e, m);
+    const m = A + (g.whole.begin - t) / e;
+    i(g, m, e);
   }), !0) : !1;
 }
-async function Le(i) {
-  const e = await he(i);
-  return A[i] || (A[i] = []), L[i] && e.removeListener("midimessage", L[i]), L[i] = (n) => {
-    const { dataBytes: r, message: s } = n, c = s.command === 9;
-    let d = s.command === 8;
-    if (!be() || !c && !d)
+async function Ge(a) {
+  const t = (await de(a)).initialDevice;
+  if (!t)
+    throw new Error(
+      `[midi] Midi device "${a}" not found.. connected devices: ${R(h.inputs)}`
+    );
+  return v[a] || (v[a] = []), P[a] && t.removeListener("midimessage", P[a]), P[a] = (r) => {
+    const { dataBytes: i, message: c } = r, d = c.command === 9;
+    let f = c.command === 8;
+    if (!Ne() || !d && !f)
       return;
-    const [g, p] = r;
-    d ||= c && p === 0;
-    const m = `${i}_${g}`, h = ue() ?? 0.5, _ = !!(ie() && se()), C = _ ? 0.01 : 0.06, x = me(), O = x + C * h, S = new F(O, O);
-    let M = { midikey: m };
-    d || (M = { ...M, note: Math.round(g), velocity: p / 127 }, A[i].push(new X(S, S, M, {})), !d && _ && Re(i, h, x, C * h) && (A[i] = []));
-  }, e.addListener("midimessage", L[i]), (n = 0.5) => {
-    const r = Ee(n), s = (c) => {
-      const d = A[i].flatMap((E) => r.query(c.setSpan(E.wholeOrPart())).map((g) => {
-        const p = g.value ?? 0.5, m = new F(E.whole.begin, E.whole.begin.add(p)), h = new F(E.part.begin, E.part.begin.add(p)), _ = E.combineContext(g);
-        return new X(m, h, E.value, _);
+    const [g, m] = i;
+    f ||= d && m === 0;
+    const u = `${a}_${g}`, _ = pe() ?? 0.5, M = !!(ne() && re()), H = M ? 0.01 : 0.06, L = Ee(), I = L + H * _, T = new F(I, I);
+    let C = { midikey: u };
+    f || (C = { ...C, note: Math.round(g), velocity: m / 127, midichan: c.channel }, v[a].push(new W(T, T, C, {})), !f && M && Oe(a, _, L, H * _) && (v[a] = []));
+  }, t.addListener("midimessage", P[a]), (r = 0.5) => {
+    const i = be(r), c = (d) => {
+      const f = v[a].flatMap((E) => i.query(d.setSpan(E.wholeOrPart())).map((g) => {
+        const m = g.value ?? 0.5, u = new F(E.whole.begin, E.whole.begin.add(m)), _ = new F(E.part.begin, E.part.begin.add(m)), M = E.combineContext(g);
+        return new W(u, _, E.value, M);
       }));
-      return c.controls.cyclist && (A[i] = []), d;
+      return d.controls.cyclist && (v[a] = []), f;
     };
-    return new te(s);
+    return new X(c);
   };
 }
 export {
-  f as WebMidi,
-  Oe as defaultmidimap,
-  ce as enableWebMidi,
-  T as midicontrolMap,
-  Le as midikeys,
-  Be as midimaps,
-  Ue as midin,
-  De as midisoundMap
+  h as WebMidi,
+  Le as defaultmidimap,
+  oe as enableWebMidi,
+  D as midicontrolMap,
+  Ge as midikeys,
+  Ue as midimaps,
+  xe as midin,
+  Pe as midisoundMap
 };
