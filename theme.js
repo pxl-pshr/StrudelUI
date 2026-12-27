@@ -23,3 +23,10 @@ try {
   } catch {}
   if (layout === 'below') document.documentElement.dataset.layout = 'below';
 }
+
+// iPhone and iPad zoom in on a focused field with text under 16px (the code,
+// bpm, search) and stay zoomed, with play off the screen. This stops that; they
+// let you pinch to zoom all the same. Not elsewhere: Android would stop pinching too.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+}

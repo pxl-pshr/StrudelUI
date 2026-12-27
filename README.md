@@ -23,7 +23,8 @@ A PXLPSHR project.
 - **Tracks:** add drum / bass / chord / code / sample tracks, rename, duplicate, reorder, delete.
   Per-track effects: pump, delay, distort, crush, coarse, phaser, low cut, pan, stereo, swing.
 - **Mixer:** three slider columns per track (gain, high cut, space by default; click a heading to choose).
-  On tablets, car screens and narrow windows they move to a mixer under the scenes.
+  On tablets, car screens and narrow windows they move to a mixer under the scenes. In song mode the scenes
+  decide what plays; **M** and **S** offer to switch back to the live mix.
 - **Phones:** the grid, the song (scenes, song, mixer) and the code are views of their own, switched at
   the bottom; the rest of the header is under **⋯**, and a track's **⋯** has its sliders, length and
   effects. Tap a step to set it or drag along a row to paint; a swipe up or down scrolls.
@@ -124,7 +125,7 @@ To put it online, any static host works (all paths are relative).
 Everything stays in your browser, for this site only. **settings → reset everything** (or clearing the site's
 data) deletes it.
 
-- the tune you're working on: autosaved in localStorage
+- the tune you're working on: autosaved per tab (sessionStorage), and in localStorage for the next tab you open
 - named saves: localStorage (a few MB in all, so download big tunes as `.js`)
 - your samples: IndexedDB
 - settings and theme: localStorage
@@ -153,7 +154,7 @@ Sounds load from Strudel's sample collections online, so it needs a connection.
 ```bash
 npm test        # the code ↔ grid model, MIDI files, mapping files, trim, zips (Node 22+)
 npm run smoke   # the app in headless Chrome: playback, edits, exports, demos, MIDI, Hydra,
-                #   tablet and phone layouts, learn examples
+                #   tablet and phone layouts, learn examples (npm run smoke -- zip: only those checks)
 ```
 
 Both run on every push.

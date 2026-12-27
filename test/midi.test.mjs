@@ -14,7 +14,7 @@ function smf(ppq, tracks) {
   const bytes = [...'MThd'].map((c) => c.charCodeAt(0)).concat(u32(6), [0, 1, 0, tracks.length, ppq >> 8, ppq & 255]);
   for (const events of tracks) {
     const body = events.flatMap(([dt, ...ev]) => [...vlq(dt), ...ev]).concat(0, 0xff, 0x2f, 0);
-    bytes.push(...[...'MTrk'].map((c) => c.charCodeAt(0)), ...u32(body.length), ...body);
+    for (const b of [...[...'MTrk'].map((c) => c.charCodeAt(0)), ...u32(body.length)].concat(body)) bytes.push(b);
   }
   return new Uint8Array(bytes).buffer;
 }
@@ -110,4 +110,23 @@ test('midiToTune: General MIDI programs on Strudel\'s sounds (the pianos are one
 
 test('midiToTune: a file with no notes', () => {
   assert.throws(() => midiToTune(readMidi(smf(PPQ, [[[0, 0xff, 0x51, 3, 7, 0xa1, 0x20]]]))), /no notes/);
+});
+
+test('readMidi, midiToTune: long files, odd bytes and names', () => {
+  const many = Array.from({ length: 130000 }, (_, i) => [i ? 1 : 0, i % 2 ? 0x80 : 0x90, 60, i % 2 ? 0 : 90]);
+  assert.equal(midiToTune(readMidi(smf(PPQ, [many]))).report.bars, 16);
+  const noTime = new Uint8Array(smf(PPQ, [[]]));
+  noTime[12] = noTime[13] = 0;
+  assert.throws(() => readMidi(noTime.buffer), /no timing/);
+  const odd = smf(PPQ, [[[0, 0xc0, 0x84], [0, 0x90, 60, 90], [24, 0x80, 60, 0]]]);
+  assert.match(midiToTune(readMidi(odd)).code, /"gm_epiano1"/); // a program byte past 127
+  // the file's name is a comment, never a line of code
+  const { code } = midiToTune(readMidi(FILE), { name: 'a\nalert(1)\u2028b' });
+  assert.equal(code.split('\n')[0], '// a alert(1) b');
+});
+
+test('midiToTune: percussion without a sound of its own', () => {
+  const claves = readMidi(smf(PPQ, [[[0, 0x99, 75, 100], [24, 0x89, 75, 0]]]));
+  assert.match(midiToTune(claves).code, /const perc = s\("rim"\)\n/);
+  assert.match(midiToTune(claves, { kit: 'RolandR8', hasKit: () => true }).code, /const perc = s\("perc"\)\.bank\("RolandR8"\)/);
 });

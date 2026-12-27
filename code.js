@@ -78,26 +78,43 @@ function pieces(text) {
   return out;
 }
 
+// each line's start: `inside` a multi-line string or comment, and the bracket
+// depth. One that never closes (half-typed) holds nothing after it.
+function lineStates(text) {
+  const out = [{ inside: false, depth: 0 }];
+  let depth = 0;
+  const all = pieces(text);
+  for (const [i, [s, code]] of all.entries()) {
+    const closed = i < all.length - 1 || (s[0] === '`' ? s.length > 1 && s.endsWith('`') : s.endsWith('*/'));
+    for (const ch of s) {
+      if (ch === '\n') out.push({ inside: !code && closed, depth });
+      else if (code && '([{'.includes(ch)) depth++;
+      else if (code && ')]}'.includes(ch)) depth--;
+    }
+  }
+  return out;
+}
+
 const word = (id) => new RegExp(`(?<![\\w$.])${id.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
 
 // Swap an identifier in code only: not in strings, comments or property
 // access (`kick.fast(2)` → `drums.fast(2)`, but not "kick", // kick, or .kick)
 function renameIdent(text, from, to) {
   return pieces(text)
-    .map(([s, code]) => (code ? s.replace(word(from), to) : s))
+    .map(([s, code]) => (code ? s.replace(word(from), () => to) : s))
     .join('');
 }
 
 const mentions = (text, id) => pieces(text).some(([s, code]) => code && word(id).test(s));
 
-// paren depth at each character, strings skipped
+// paren depth at each character; strings and comments count as inside something
 function depths(line) {
   const out = [];
   let depth = 0;
   for (const [s, code] of pieces(line)) {
     for (const ch of s) {
       if (code && ch === ')') depth--;
-      out.push(depth);
+      out.push(code ? depth : Infinity);
       if (code && ch === '(') depth++;
     }
   }
@@ -197,7 +214,7 @@ export function soundsIn(code, names) {
 // ignoring case. Skipped: strings in a chain with .bank(…) (the sound there is
 // bank_name), other strings (.scale("C3:minor"), notes, URLs) and comments.
 // One pass, so a rename never applies to another rename's result. The caller
-// checks the result by evaluating both (app.js renameHolds).
+// checks the result by evaluating both (app.js confirmRename).
 export function renameSounds(code, renames) {
   const names = Object.keys(renames).sort((a, b) => b.length - a.length);
   if (!names.length) return code;
@@ -306,6 +323,15 @@ export function setBars(t, n) {
   t.pat = null;
 }
 
+// the line that closes a multi-line stack(…), -1 when it closes some other way
+function closeAt(raw) {
+  const states = lineStates(raw.join('\n'));
+  return raw.findIndex((l, k) => k > 0 && !states[k].inside && l.startsWith(')'));
+}
+
+// a track's own code, without its name or steps
+const blockText = (t) => (t.kind === 'code' ? t.raw : [t.kind === 'hit' ? t.head : t.rest, ...t.chain].join('\n'));
+
 // lines that continue a block: blank, indented, or a chained/closing line
 const isBlockLine = (l) => l === '' || /^\s/.test(l) || /^[.)\]}]/.test(l);
 
@@ -355,31 +381,57 @@ function readArrangement(tune) {
 //   kick, // solo    soloed         // kick, // solo  silenced only by the solo
 const ENTRY_LINE = /^(\/\/\s*)?([A-Za-z_$][\w$]*)\s*,?\s*(?:\/\/\s*(.*))?$/;
 
-function readMix(tune, id, body, tail) {
+// the tracks made from a named mix (const wet = mix.room(.5)), directly or
+// through one another: they can't be in it too
+function madeFromMix(tune) {
+  const made = new Set();
+  for (let from = tune.mix?.id ? [tune.mix.id] : []; from.length; ) {
+    const next = tune.tracks.filter((t) => !made.has(t) && from.some((x) => mentions(blockText(t), x)));
+    next.forEach((t) => made.add(t));
+    from = next.map((t) => t.id);
+  }
+  return made;
+}
+
+const SOLO = /^solo\s*(?:\/\/\s*|$)/;
+
+function readMix(tune, id, body, tail, lead = []) {
   const byId = new Map(tune.tracks.map((t) => [t.id, t]));
-  tune.mix = { id, other: [], tail };
-  for (const l of body) {
-    const e = l.trim().match(ENTRY_LINE);
+  tune.mix = { id, other: [], tail, lead }; // lead: the lines above a kept mix
+  // a line inside something else (a nested stack, a comment) isn't an entry
+  const states = lineStates(body.join('\n'));
+  for (const [i, l] of body.entries()) {
+    const e = !states[i].inside && !states[i].depth && l.trim().match(ENTRY_LINE);
     const t = e && byId.get(e[2]);
     if (t) {
       const marks = (e[3] ?? '').trim();
-      const solo = /^solo\b/.test(marks);
+      const solo = SOLO.test(marks);
       t.listed = true;
-      t.mixNote = marks.replace(/^solo\b\s*(\/\/\s*)?/, '');
+      t.mixNote = marks.replace(SOLO, '');
       t.solo = !e[1] && solo;
       t.mute = !!e[1] && !solo;
-    } else if (l.trim()) {
-      tune.mix.other.push(l);
-      for (const tr of tune.tracks) if (mentions(l, tr.id)) tr.inMixCode = true;
-    }
+    } else if (l.trim()) tune.mix.other.push(l);
   }
+  const other = tune.mix.other.join('\n');
+  for (const t of tune.tracks) if (mentions(other, t.id)) t.inMixCode = true;
+  for (const t of madeFromMix(tune)) if (!t.listed) t.inMixCode = true;
   // a playable track the mix doesn't list plays nowhere: show it muted
   for (const t of tune.tracks) if (!t.listed && !t.inMixCode && playable(t)) t.mute = true;
 }
 
 export function parse(src) {
   const code = src.replace(/\r\n?/g, '\n');
+  try {
+    return read(code);
+  } catch {
+    // never lose a tune to a shape this file doesn't know: no tracks, all its code kept
+    return { bpm: null, preamble: code.split('\n'), tracks: [], scenes: [], song: null, extra: [], mix: null, mode: 'none' };
+  }
+}
+
+function read(code) {
   const lines = code.split('\n');
+  const inside = lineStates(code).map((l) => l.inside);
   const tune = { bpm: null, preamble: [], tracks: [], scenes: [], song: null, extra: [], mix: null, mode: 'none' };
   // char offset of each line, to map Strudel's source locations back to tracks
   const offsets = [];
@@ -387,8 +439,8 @@ export function parse(src) {
 
   let i = 0;
   let lead = [];
-  const firstConst = lines.findIndex((l) => CONST.test(l));
-  const stackAt = lines.findIndex((l, k) => k >= Math.max(firstConst, 0) && /^stack\(\s*$/.test(l));
+  const firstConst = lines.findIndex((l, k) => !inside[k] && CONST.test(l));
+  const stackAt = lines.findIndex((l, k) => k >= Math.max(firstConst, 0) && !inside[k] && /^stack\(\s*$/.test(l));
 
   const end = stackAt === -1 ? lines.length : stackAt;
   if (firstConst === -1) {
@@ -409,7 +461,7 @@ export function parse(src) {
   if (bpmLine) tune.bpm = Number(bpmLine.match(SETCPM)[1]);
 
   while (i < end) {
-    const m = lines[i].match(CONST);
+    const m = !inside[i] && lines[i].match(CONST);
     if (!m) {
       // keep blank lines inside the lead: they separate a section header from
       // the comment that belongs to the block
@@ -420,7 +472,7 @@ export function parse(src) {
     const start = i;
     const rest = [];
     i++;
-    while (i < end && isBlockLine(lines[i])) rest.push(lines[i++]);
+    while (i < end && (inside[i] || isBlockLine(lines[i]))) rest.push(lines[i++]);
     while (rest.length && rest.at(-1).trim() === '') rest.pop();
     const track = readTrack(m[1], m[2], rest);
     Object.assign(track, { lead, mute: false, solo: false, listed: false, mixNote: '' });
@@ -432,7 +484,7 @@ export function parse(src) {
   tune.extra = lead;
 
   // song mode keeps the mix as `const mix = stack(…)`
-  const kept = stackAt === -1 && tune.tracks.find((t) => MIX_NAME.test(t.id) && t.kind === 'code' && /^stack\(\s*\n/.test(t.raw));
+  const kept = stackAt === -1 && tune.tracks.find((t) => MIX_NAME.test(t.id) && t.kind === 'code' && /^stack\(\s*\n/.test(t.raw) && closeAt(t.raw.split('\n')) !== -1);
   if (kept) tune.tracks = tune.tracks.filter((t) => t !== kept);
   readArrangement(tune);
 
@@ -445,7 +497,7 @@ export function parse(src) {
   }
 
   if (stackAt !== -1) {
-    const close = lines.findIndex((l, k) => k > stackAt && l.startsWith(')'));
+    const close = lines.findIndex((l, k) => k > stackAt && !inside[k] && l.startsWith(')'));
     if (close !== -1) {
       const tail = [lines[close].slice(1), ...lines.slice(close + 1)];
       while (tail.length > 1 && tail.at(-1).trim() === '') tail.pop();
@@ -456,8 +508,8 @@ export function parse(src) {
     }
   } else if (kept) {
     const raw = kept.raw.split('\n');
-    const close = raw.findIndex((l, k) => k > 0 && l.startsWith(')'));
-    readMix(tune, kept.id, raw.slice(1, close), [raw[close].slice(1), ...raw.slice(close + 1)]);
+    const close = closeAt(raw);
+    readMix(tune, kept.id, raw.slice(1, close), [raw[close].slice(1), ...raw.slice(close + 1)], kept.lead);
     if (tune.mode !== 'song') tune.mode = 'none';
   }
   return tune;
@@ -479,9 +531,24 @@ const freeIn = (taken, base) => {
 
 // switch between the live mix and the song (the mix is kept either way)
 export function setMode(tune, mode, taken = new Set()) {
-  if (!tune.mix) tune.mix = { id: null, other: [], tail: [''] };
-  if (mode === 'song' && !tune.mix.id) tune.mix.id = freeIn(new Set([...allIds(tune), ...taken]), 'mix');
-  if (mode === 'loop') tune.mix.id = null;
+  if (!tune.mix) tune.mix = { id: null, other: [], tail: [''], lead: [] };
+  const { mix } = tune;
+  if (mode === 'song' && !mix.id) {
+    mix.id = freeIn(new Set([...allIds(tune), ...taken]), 'mix');
+    // the lines above the live mix stay above it: it may use them
+    mix.lead = [...mix.lead, ...tune.extra];
+    tune.extra = [];
+  }
+  if (mode === 'loop' && mix.id) {
+    const uses = references(tune, mix.id);
+    // the code uses the mix by name: it keeps the name, and the tune ends with it
+    if (uses.length) {
+      if (tune.mode === 'song' || !uses.includes('code')) tune.extra.push(mix.id);
+      tune.mode = 'none';
+      return;
+    }
+    mix.id = null;
+  }
   tune.mode = mode;
 }
 
@@ -584,7 +651,10 @@ export function setSound(t, { name, n = 0, bank = null }) {
 
   if (t.kind === 'hit') t.head = lines[0];
   else t.rest = lines[0];
-  t.chain = lines.slice(1).filter((l) => l.trim() !== '');
+  // a .bank() line that's gone leaves its comment above the track
+  const gone = (l, i) => i === bi - 1 && l.trim().startsWith('//');
+  t.lead?.push(...lines.slice(1).filter(gone));
+  t.chain = lines.slice(1).filter((l, i) => l.trim() !== '' && !gone(l, i));
   if (t.kind === 'hit') t.structAt = t.chain.findIndex((l) => STRUCT.test(l));
 }
 
@@ -616,9 +686,13 @@ export function setPump(tune, value) {
 // a track's orbit: 1 without .orbit() (superdough's default), null when it's
 // written as a pattern
 export const orbitOf = (t) => {
-  const line = t.chain.find((l) => l.startsWith('.orbit('));
-  if (!line) return 1;
-  const m = line.match(/^\.orbit\(\s*(\d+)\s*\)/);
+  let last = null; // like in Strudel, a later .orbit() wins
+  for (const l of soundLines(t)) {
+    const d = depths(l);
+    for (const m of l.matchAll(/\.orbit\(/g)) if (!d[m.index]) last = l.slice(m.index);
+  }
+  if (last == null) return 1;
+  const m = last.match(/^\.orbit\(\s*(\d+)\s*\)/);
   return m ? Number(m[1]) : null;
 };
 const DUCK = ['orbit', 'depth', 'attack'];
@@ -760,9 +834,9 @@ export function duplicateTrack(tune, id, newId) {
   return copy;
 }
 
-// A deleted block takes the comment right above it along; anything above a
-// blank line (a section header) moves to the next block.
-const header = (lead) => lead.slice(0, lead.findLastIndex((l) => l.trim() === '') + 1);
+// A deleted block takes the comment right above it along; anything above that
+// (a section header, code other blocks may use) moves to the next block.
+const header = (lead) => lead.slice(0, lead.findLastIndex((l) => !/^\s*\/\//.test(l)) + 1);
 
 export function removeTrack(tune, id) {
   const i = tune.tracks.findIndex((x) => x.id === id);
@@ -778,16 +852,19 @@ export function references(tune, id) {
   const where = [];
   for (const t of tune.tracks) {
     if (t.id === id) continue;
-    const text = t.kind === 'code' ? t.raw : [t.kind === 'hit' ? t.head : t.rest, ...t.chain].join('\n');
-    if (mentions(text, id)) where.push(t.id);
+    if (mentions(blockText(t), id)) where.push(t.id);
   }
-  if (tune.mix && [...tune.mix.other, ...tune.mix.tail].some((l) => mentions(l, id))) where.push('mix');
-  if ([...tune.preamble, ...tune.extra].some((l) => mentions(l, id))) where.push('code');
+  if (tune.mix && [tune.mix.other, tune.mix.tail].some((l) => mentions(l.join('\n'), id))) where.push('mix');
+  // the code between the blocks
+  const between = [tune.preamble, ...[...tune.tracks, ...tune.scenes, tune.song, tune.mix].map((b) => b?.lead ?? []), tune.extra];
+  if (between.some((l) => mentions(l.join('\n'), id))) where.push('code');
   return where;
 }
 
 export function renameTrack(tune, from, to) {
   const swap = (s) => renameIdent(s, from, to);
+  const swapLines = (ls) => (ls.length ? swap(ls.join('\n')).split('\n') : ls);
+  for (const b of [...tune.tracks, ...tune.scenes, tune.song, tune.mix]) if (b?.lead) b.lead = swapLines(b.lead);
   for (const t of tune.tracks) {
     if (t.id === from) t.id = to;
     if (t.kind === 'code') t.raw = swap(t.raw);
@@ -805,10 +882,11 @@ export function renameTrack(tune, from, to) {
     if (tune.song.id === from) tune.song.id = to;
     for (const e of tune.song.entries) if (e.scene === from) e.scene = to;
   }
-  tune.extra = tune.extra.map(swap);
+  tune.preamble = swapLines(tune.preamble);
+  tune.extra = swapLines(tune.extra);
   if (tune.mix) {
-    tune.mix.other = tune.mix.other.map(swap);
-    tune.mix.tail = tune.mix.tail.map(swap);
+    tune.mix.other = swapLines(tune.mix.other);
+    tune.mix.tail = swapLines(tune.mix.tail);
   }
 }
 
@@ -852,36 +930,60 @@ export const audible = (tune, t) => (soloing(tune) ? t.solo : !t.mute);
 function mixLines(tune) {
   const solo = soloing(tune);
   const lines = [];
+  const made = madeFromMix(tune);
   for (const t of tune.tracks) {
-    if (!t.listed && (t.inMixCode || !playable(t))) continue; // plays from the mix's own code, or isn't sound
+    if (!t.listed && (t.inMixCode || made.has(t) || !playable(t))) continue; // plays from the mix's own code, is made from it, or isn't sound
     const marks = [solo && (t.solo || !t.mute) ? 'solo' : '', t.mixNote].filter(Boolean).join(' // ');
     lines.push(`  ${audible(tune, t) ? '' : '// '}${t.id},${marks ? ` // ${marks}` : ''}`);
   }
   return [...lines, ...tune.mix.other];
 }
 
+// The blocks in order, but none above one it uses (`const` can't be used before
+// its line): a block brings up what it needs. A scene may list a track written
+// below the scenes, a track dragged up may be made from one it passed.
+function inOrder(blocks) {
+  const names = (text) => new Set(pieces(text).flatMap(([s, code]) => (code || s[0] === '`' ? s.match(/(?<![\w$.])[A-Za-z_$][\w$]*/g) ?? [] : [])));
+  const by = new Map();
+  for (const b of blocks) for (const n of [b.id, ...declared(b.lead.join('\n'))]) if (!by.has(n)) by.set(n, b);
+  const out = new Set();
+  const seen = new Set();
+  const place = (b) => {
+    if (seen.has(b)) return;
+    seen.add(b);
+    const uses = names([...b.lead, b.text].join('\n'));
+    for (const other of blocks) if (other !== b && [...uses].some((n) => by.get(n) === other)) place(other);
+    out.add(b);
+  };
+  blocks.forEach(place);
+  return [...out];
+}
+
 export function generate(tune) {
   const pre = [...tune.preamble];
-  const bpm = `setcpm(${num(tune.bpm)}/4)`;
   const at = pre.findIndex((l) => SETCPM.test(l));
-  if (at !== -1) pre[at] = pre[at].replace(SETCPM, bpm);
-  else if (tune.bpm != null) pre.push(bpm);
+  // a tempo that didn't change stays as written (133.333)
+  if (tune.bpm == null) { /* no tempo it can read: nothing to write */ }
+  else if (at === -1) pre.push(`setcpm(${num(tune.bpm)}/4)`);
+  else if (Number(pre[at].match(SETCPM)[1]) !== tune.bpm) pre[at] = pre[at].replace(SETCPM, `setcpm(${num(tune.bpm)}/4)`);
+
+  const ending = tune.mode === 'song' && tune.song ? 'song' : tune.mode === 'loop' && tune.mix ? 'loop' : 'none';
+  const { song, mix } = tune;
+  const tracks = (late) => tune.tracks.filter((t) => !!t.late === late).map((t) => ({ id: t.id, lead: t.lead, text: trackCode(t) }));
+  const blocks = inOrder([
+    ...tracks(false),
+    ...tune.scenes.map((sc) => ({ id: sc.id, lead: sc.lead, text: `const ${sc.id} = stack(${sc.ids.join(', ')})`, scene: true })),
+    ...(song ? [{ id: song.id, lead: song.lead, text: [`const ${song.id} = arrange(`, ...song.entries.map((e) => `  [${e.bars}, ${e.scene}],`), ')'].join('\n') }] : []),
+    ...(mix?.id && ending !== 'loop' ? [{ id: mix.id, lead: mix.lead, text: [`const ${mix.id} = stack(`, ...mixLines(tune), ')' + mix.tail.join('\n')].join('\n') }] : []),
+    ...tracks(true),
+  ]);
 
   const out = pre.length ? [...pre, ''] : [];
-  for (const t of tune.tracks.filter((x) => !x.late)) out.push(...t.lead, trackCode(t), '');
-  if (tune.scenes.length) {
-    for (const sc of tune.scenes) out.push(...sc.lead, `const ${sc.id} = stack(${sc.ids.join(', ')})`);
-    out.push('');
+  for (const [i, b] of blocks.entries()) {
+    out.push(...b.lead, b.text);
+    if (!b.scene || !blocks[i + 1]?.scene) out.push(''); // scenes sit together
   }
-  if (tune.song) {
-    const entries = tune.song.entries.map((e) => `  [${e.bars}, ${e.scene}],`);
-    out.push(...tune.song.lead, `const ${tune.song.id} = arrange(`, ...entries, ')', '');
-  }
-  const ending = tune.mode === 'song' && tune.song ? 'song' : tune.mode === 'loop' && tune.mix ? 'loop' : 'none';
-  if (tune.mix?.id && ending !== 'loop') {
-    out.push(`const ${tune.mix.id} = stack(`, ...mixLines(tune), ')' + tune.mix.tail.join('\n'), '');
-  }
-  for (const t of tune.tracks.filter((x) => x.late)) out.push(...t.lead, trackCode(t), '');
+  if (ending === 'loop') out.push(...mix.lead);
   if (tune.extra.length) out.push(...tune.extra); // comments right above the ending
   if (ending === 'song') out.push(tune.song.id);
   else if (ending === 'loop') out.push('stack(', ...mixLines(tune), ')' + tune.mix.tail.join('\n'));

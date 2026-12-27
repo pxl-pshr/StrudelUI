@@ -132,14 +132,18 @@ function toOwnOrbits(haps, tracks) {
 }
 
 export async function renderStems(haps, tracks, cycles, cps) {
-  const playing = tracks.filter((t) => haps.some((h) => h.at != null && h.at >= t.range[0] && h.at < t.range[1]));
-  if (!playing.length) return [];
+  const inTrack = (h, t) => h.at != null && h.at >= t.range[0] && h.at < t.range[1];
+  const playing = tracks.filter((t) => haps.some((h) => inTrack(h, t)));
+  // Strudel only says where "…" and `…` patterns are written: notes from s('…')
+  // or s(name) can't be told apart by track, so they're in the mix only
+  const loose = haps.filter((h) => !tracks.some((t) => inTrack(h, t))).length;
+  if (!playing.length) return Object.assign([], { failed: [], loose });
   if (playing.length > PER_PASS) {
     throw new Error(`stems: ${playing.length} tracks play at once, ${PER_PASS} is the most · mute some and export twice`);
   }
   const out = await renderInFrame(toOwnOrbits(haps, playing), cycles, cps, playing.length * 2);
   const stems = playing.map((t, i) => ({ name: t.id, buffer: audio([out.getChannelData(i * 2), out.getChannelData(i * 2 + 1)], out.sampleRate) }));
-  return Object.assign(stems, { failed: out.failed });
+  return Object.assign(stems, { failed: out.failed, loose });
 }
 
 // ── WAV ───────────────────────────────────────────

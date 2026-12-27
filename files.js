@@ -27,7 +27,7 @@ export const listTunes = () =>
 
 export const getTune = (name) => all()[name] ?? null;
 
-export function saveTune(name, tune /* { code } */) {
+export function saveTune(name, tune /* { code, held? } */) {
   const tunes = all();
   tunes[name] = { ...tune, saved: new Date().toISOString() };
   write(tunes);
@@ -70,7 +70,8 @@ export async function readTuneFile(file) {
   }
   const entries = await unzip(file);
   const depth = (e) => e.path.split('/').length;
-  const tune = entries.filter((e) => TUNE.test(e.path)).sort((a, b) => depth(a) - depth(b))[0];
+  // not .txt: in a zip that's a sample pack's readme
+  const tune = entries.filter((e) => TUNE.test(e.path) && !/\.txt$/i.test(e.path)).sort((a, b) => depth(a) - depth(b))[0];
   const samples = entries.filter((e) => e !== tune).map((e) => ({ file: new File([e.blob], e.path.split('/').pop()), path: e.path }));
   const code = tune ? await tune.blob.text() : null;
   return { name: titled(code, tune ? base(tune.path) : base(file.name)), code, samples };

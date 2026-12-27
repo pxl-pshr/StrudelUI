@@ -69,8 +69,11 @@ export async function zip(files /* [{ name, blob }] */) {
   return new Blob([...parts, ...central, end], { type: 'application/zip' });
 }
 
+const MAX_UNPACKED = 2 ** 30; // bytes: a small zip can hold gigabytes of zeros
+
 // [{ path, blob }] for every file in the zip (folders and macOS metadata left
-// out). Throws on anything that isn't a zip it can read.
+// out). Throws on anything that isn't a zip it can read, or that unpacks to more
+// than MAX_UNPACKED.
 export async function unzip(blob) {
   const buf = await blob.arrayBuffer();
   const v = new DataView(buf);
@@ -86,8 +89,17 @@ export async function unzip(blob) {
   const count = v.getUint16(end + 10, true);
   let at = v.getUint32(end + 16, true);
   const out = [];
+  let left = MAX_UNPACKED;
+  const measure = () => new TransformStream({
+    transform(chunk, to) {
+      left -= chunk.byteLength;
+      if (left < 0) to.error(new Error('the zip unpacks to more than 1 GB'));
+      else to.enqueue(chunk);
+    },
+  });
   for (let k = 0; k < count; k++) {
     if (v.getUint32(at, true) !== 0x02014b50) throw new Error('damaged zip file');
+    const locked = v.getUint16(at + 8, true) & 1;
     const method = v.getUint16(at + 10, true);
     const packed = v.getUint32(at + 20, true);
     const nameLen = v.getUint16(at + 28, true);
@@ -97,11 +109,12 @@ export async function unzip(blob) {
     at += 46 + skip;
     if (packed === 0xffffffff) throw new Error('zip64 files are not supported');
     if (path.endsWith('/') || path.startsWith('__MACOSX/') || /(^|\/)(\._|\.DS_Store$)/.test(path)) continue;
+    if (locked) throw new Error('the zip is password-protected');
     const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
     const data = new Blob([new Uint8Array(buf, start, packed)]);
     if (method === 0) out.push({ path, blob: data });
     else if (method === 8) {
-      const inflated = await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      const inflated = await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw')).pipeThrough(measure())).blob();
       out.push({ path, blob: inflated });
     } else throw new Error(`${path}: compression method ${method} is not supported`);
   }

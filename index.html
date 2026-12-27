@@ -39,6 +39,7 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; } /* over the display a class sets */
   html, body { margin: 0; }
   html { scroll-padding-top: var(--head, 0px); } /* focus scrolls land below the sticky header */
   body {
@@ -92,7 +93,7 @@
   .rack-wrap > :not(#rack):not(.rack-head):not(.sr-only) { width: 0; min-width: 100%; }
   .row, .rack-head {
     display: grid; align-items: center; column-gap: 12px;
-    grid-template-columns: 150px max-content 116px max-content;
+    grid-template-columns: 150px max-content var(--togs, 116px) max-content;
   }
   .rack-head { color: var(--dim); padding-bottom: 8px; }
   .col-head { text-align: left; white-space: nowrap; }
@@ -130,7 +131,7 @@
   .pop {
     position: fixed; z-index: 20;
     background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .5); outline: none;
   }
   .pop.sheet { left: 8px; right: 8px; bottom: 8px; width: auto; }
   .picker { width: 330px; max-height: min(400px, 70vh); display: flex; flex-direction: column; }
@@ -223,7 +224,7 @@
   .step.ro { cursor: text; background: transparent; box-shadow: inset 0 0 0 1px var(--cell-beat); }
   .step.ro.on { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
   .step.ro.on.now { background: var(--accent); color: var(--accent-ink); }
-  .tog:disabled, input[type=range]:disabled { opacity: .3; cursor: default; }
+  .tog:disabled, .tog[aria-disabled=true], input[type=range]:disabled { opacity: .3; cursor: default; }
 
   .togs { display: flex; gap: 4px; }
   .tog {
@@ -231,7 +232,7 @@
     background: var(--cell); border: 1px solid var(--line); color: var(--dim); font-size: 10px;
   }
   .tog.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .tog.fx { width: auto; min-width: 22px; padding: 0 5px; }
+  .tog.fx { flex: 1; width: auto; min-width: 22px; padding: 0 5px; } /* fills the column, so the ⋯ line up */
   .tog.fx.on { color: var(--accent); border-color: var(--accent); }
   .rename {
     width: 120px; padding: 2px 4px; border-radius: 3px; font: inherit;
@@ -438,10 +439,27 @@
   @media (min-width: 761px) and (max-width: 1120px) {
     .row > .knobs, .rack-head > .knobs { display: none; }
     /* the steps' full width (16 steps, their gaps, 3 beat gaps) when there's room */
-    .row, .rack-head { grid-template-columns: 150px minmax(0, calc(16 * var(--step) + 15 * var(--gap) + 18px)) 116px; justify-content: start; }
+    .row, .rack-head { grid-template-columns: 150px minmax(0, calc(16 * var(--step) + 15 * var(--gap) + 18px)) var(--togs, 116px); justify-content: start; }
     .steps > * { flex: 0 1 var(--step); min-width: 0; }
     .step { height: auto; aspect-ratio: 1; }
     .mixer { display: block; max-width: 640px; }
+  }
+  /* touch screens wider than a phone (tablets, cars): the same layout, its
+     controls big enough for a finger. A mouse keeps the compact ones. */
+  @media (pointer: coarse) and (min-width: 761px) {
+    :root { --togs: 148px; }
+    .tog { width: 32px; height: 32px; }
+    .page { min-width: 34px; height: 34px; }
+    .scene, .entry, .scene-more, .seg { height: 34px; padding: 0 10px; }
+    #play, .file-btn, #bpm, #kit { min-height: 38px; }
+    header { gap: 10px 14px; }
+    header .link, .pager .link, .rack-foot .link, .arr-row > .link, .code-head .link, .gh { padding: 9px 5px; }
+    .menu-item { padding: 11px 12px; }
+    .name { padding: 5px 0; }
+    .chip { padding-top: 3px; padding-bottom: 5px; }
+    input[type=range] { height: 34px; }
+    input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; }
+    input[type=range]::-moz-range-thumb { width: 18px; height: 18px; }
   }
   @media (max-width: 760px) {
     /* one row: logo, tune name (the file menu), play, ⋯ (everything else) */

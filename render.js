@@ -26,6 +26,10 @@ OfflineAudioContext.prototype.startRendering = function () {
   return done;
 };
 
+// superdough starts some notes a little early (.stretch() by 40 ms) and skips
+// what's already past: render from LEAD seconds in, and cut that off
+const LEAD = 0.1;
+
 const reply = (msg, transfer) => parent.postMessage(msg, location.origin, transfer);
 
 addEventListener('message', async (e) => {
@@ -40,7 +44,7 @@ addEventListener('message', async (e) => {
     const own = soundMap.get();
     const differ = Object.entries(sounds).filter(([key, defs]) => JSON.stringify(own[key]?.data?.samples) !== JSON.stringify(defs));
     if (differ.length) await samples(Object.fromEntries(differ));
-    const offline = new OfflineAudioContext(channels, Math.ceil((cycles / cps + tail) * sampleRate), sampleRate);
+    const offline = new OfflineAudioContext(channels, Math.ceil((LEAD + cycles / cps + tail) * sampleRate), sampleRate);
     setAudioContext(offline);
     setSuperdoughAudioController(null);
     // more than 2 channels: orbit n plays on channels 2n-1, 2n (one stem per orbit)
@@ -48,7 +52,7 @@ addEventListener('message', async (e) => {
     const failed = new Map(); // reason -> count
     for (const h of haps) {
       try {
-        await superdough(h.value, h.begin / cps, h.duration / cps, cps, h.begin / cps);
+        await superdough(h.value, LEAD + h.begin / cps, h.duration / cps, cps, h.begin); // the last one in cycles, like playback
       } catch (err) {
         const reason = String(err?.message ?? err).slice(0, 80);
         failed.set(reason, (failed.get(reason) ?? 0) + 1);
@@ -57,7 +61,7 @@ addEventListener('message', async (e) => {
     // oncomplete (which sets the IR) runs before this await resumes
     await Promise.all(nested.splice(0));
     const buffer = await startRendering.call(offline);
-    const data = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+    const data = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c).slice(Math.round(LEAD * sampleRate)));
     reply({ data, sampleRate: buffer.sampleRate, failed: [...failed] }, data.map((d) => d.buffer));
   } catch (err) {
     reply({ error: String(err?.message ?? err) });

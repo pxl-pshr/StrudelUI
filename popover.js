@@ -21,6 +21,7 @@ export function popover(anchor, children, { className = '', label = '', role = '
   const el = h('div', `pop ${className}`);
   el.setAttribute('role', role);
   if (label) el.setAttribute('aria-label', label);
+  el.tabIndex = -1; // a click on its blank parts keeps focus in it, so Esc still closes it
   el.append(...children);
   document.body.append(el);
   anchor.setAttribute('aria-expanded', 'true');
@@ -69,6 +70,9 @@ export function popover(anchor, children, { className = '', label = '', role = '
   return { el, close };
 }
 
+// closes the open panel, if any: the tune it was about is gone
+export const closePopover = () => current?.close(false);
+
 // a list of actions. items: { label, run, danger? }, or '-' for a divider between groups.
 // head: elements shown above the items (controls that act in place)
 export function menu(anchor, items, { head = [], ...opts } = {}) {
@@ -95,6 +99,7 @@ export function menu(anchor, items, { head = [], ...opts } = {}) {
   // ↑↓ between items
   pop.el.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (e.target.matches('input, select')) return; // a control in the head uses them itself
     e.preventDefault();
     const i = buttons.indexOf(document.activeElement);
     buttons[(i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();

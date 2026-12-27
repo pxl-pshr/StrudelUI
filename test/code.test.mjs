@@ -439,3 +439,136 @@ test('trim round trip keeps 3 decimals: no zero-length or collapsed slices', () 
   assert.equal(num(0.3456), '.35'); // other params keep 2 decimals
   assert.equal(numAt(0.3456, 3), '.346');
 });
+
+// ── hand-written code survives grid edits ─────────
+
+const KICK = 'const kick = s("bd")\n  .struct("x ~ ~ ~")\n';
+const HATS = 'const hats = s("hh")\n  .struct("x x x x")\n';
+const again = (src) => generate(parse(src));
+// where each `const name =` sits: a name must be defined above its uses
+const order = (src) => [...src.matchAll(/^const (\w+)/gm)].map((m) => m[1]);
+
+test('parse: a tune it can\'t split into blocks is kept as it is', () => {
+  const indented = `${KICK}\nconst mix = stack(\n  kick,\n  kick.fast(2)).room(.2)\n\nmix\n`;
+  assert.equal(again(indented), indented);
+  for (const src of ['', '`', '/*', 'const', 'stack(', 'const mix = stack(', 'const a = `x', ')\n)', 'const mix = stack(\n']) again(src);
+});
+
+test('the kept mix: code and comments above it stay, in song and loop mode', () => {
+  const src = `${KICK}\n// how loud\nlet vol = .5\nconst mix = stack(\n  kick.gain(vol),\n)\n\nmix\n`;
+  assert.equal(again(src), src);
+  // the live mix's own lines move with it, above it, when the song takes over and back
+  const live = `${KICK}\nconst intro = stack(kick)\n\nconst song = arrange(\n  [4, intro],\n)\n\n// how loud\nlet vol = .5\nstack(\n  kick,\n  kick.gain(vol),\n)\n`;
+  const t = parse(live);
+  setMode(t, 'song');
+  const song = generate(t);
+  assert.match(song, /let vol = \.5\nconst mix = stack\(/);
+  const back = parse(song);
+  assert.equal(back.mode, 'song');
+  setMode(back, 'loop');
+  assert.equal(generate(back), live);
+});
+
+test('generate: nothing is written above what it uses', () => {
+  const scenes = `${KICK}\nconst intro = stack(kick)\n\n${HATS}\nconst drop = stack(kick, hats)\n\nstack(\n  kick,\n  hats,\n)\n`;
+  assert.deepEqual(order(again(scenes)), ['kick', 'intro', 'hats', 'drop']);
+  // a new scene with a track that sits below the scenes
+  const t = parse(`${KICK}\nconst intro = stack(kick)\n\nconst loud = kick.gain(2)\n\nstack(\n  kick,\n  loud,\n)\n`);
+  addScene(t, 'drop', ['kick', 'loud']);
+  assert.ok(order(generate(t)).indexOf('loud') < order(generate(t)).indexOf('drop'));
+  // a track made from the mix isn't in it
+  const wet = `${KICK}\nconst mix = stack(\n  kick,\n)\n\nconst wet = mix.room(.5)\n\nwet\n`;
+  assert.equal(again(wet), wet);
+  const w = parse(wet);
+  duplicateTrack(w, 'wet', 'wet2');
+  assert.match(generate(w), /const mix = stack\(\n  kick,\n\)/);
+  // dragging a track above the one it's made from
+  const d = parse(`${KICK}\nconst loud = kick.gain(2)\n\nstack(\n  kick,\n  loud,\n)\n`);
+  d.tracks.reverse();
+  assert.deepEqual(order(generate(d)), ['kick', 'loud']);
+});
+
+test('the mix: only its own top-level lines are entries', () => {
+  const nested = `${KICK}\n${HATS}\nstack(\n  hats,\n  stack(\n    kick,\n  ).room(.5),\n)\n`;
+  assert.equal(again(nested), nested);
+  const off = `${KICK}\n${HATS}\nstack(\n  kick,\n  // hats,\n  /*\n  hats,\n  */\n)\n`;
+  assert.equal(again(off), off);
+  assert.equal(parse(off).tracks[1].mute, true);
+  // "solo" is a mark only on its own
+  const note = `${KICK}\nstack(\n  // kick, // solo part only\n)\n`;
+  assert.equal(again(note), note);
+});
+
+test('setMode loop: a tune that ends in its mix already plays it; a mix the code uses keeps its name', () => {
+  const src = `${KICK}\nconst mix = stack(\n  kick,\n)\n\nmix\n`;
+  const t = parse(src);
+  setMode(t, 'loop');
+  assert.equal(generate(t), src);
+  const used = parse(`${KICK}\nconst intro = stack(kick)\n\nconst song = arrange(\n  [4, intro],\n)\n\nconst mix = stack(\n  kick,\n)\n\nconst wet = mix.room(.5)\n\nsong\n`);
+  setMode(used, 'loop');
+  assert.match(generate(used), /const mix = stack\([^]*const wet = mix\.room\(\.5\)[^]*\nmix\n$/);
+});
+
+test('multi-line strings and commented-out blocks are one piece', () => {
+  const mel = 'const mel = note(`<\n[e5 b4]\n[a4 c5]\n>`).s("tri")\n';
+  const t = parse(`${mel}\n${KICK}\nstack(\n  mel,\n  kick,\n)\n`);
+  assert.deepEqual(t.tracks.map((x) => x.id), ['mel', 'kick']);
+  removeTrack(t, 'mel');
+  assert.equal(generate(t), `${KICK}\nstack(\n  kick,\n)\n`);
+  const off = `${KICK}\n/*\nconst snare = s("sd")\n  .struct("x ~ ~ ~")\n*/\n\n${HATS}\nstack(\n  kick,\n  hats,\n)\n`;
+  assert.deepEqual(parse(off).tracks.map((x) => x.id), ['kick', 'hats']);
+  assert.equal(again(off), off);
+  // half-typed: an unclosed one doesn't swallow the rest
+  assert.deepEqual(parse(`const a = \`x\n\n${KICK}\nstack(\n  kick,\n)\n`).tracks.map((x) => x.id), ['a', 'kick']);
+});
+
+test('removeTrack: code above it stays, only its comment goes', () => {
+  const t = parse(`let cut = 800\nconst bass = note("c2 ~ ~ ~").s("saw")\n  .lpf(cut)\n\n// bright\nconst lead = note("c4 ~ ~ ~").s("saw")\n  .lpf(cut)\n\nstack(\n  bass,\n  lead,\n)\n`);
+  removeTrack(t, 'bass');
+  assert.match(generate(t), /let cut = 800/);
+  removeTrack(t, 'lead');
+  assert.match(generate(t), /let cut = 800/);
+  assert.doesNotMatch(generate(t), /bright/);
+  // a helper between two tracks
+  const u = parse(`${KICK}\nlet cut = 800\n// low\n${HATS}\nconst lead = s("x").lpf(cut)\n\nstack(\n  kick,\n  hats,\n  lead,\n)\n`);
+  removeTrack(u, 'hats');
+  assert.match(generate(u), /let cut = 800\n/);
+  assert.doesNotMatch(generate(u), /low/);
+});
+
+test('renameTrack, references: code between the blocks too', () => {
+  const t = parse(`${KICK}\n$: kick.fast(2)\n\n${HATS}`);
+  assert.deepEqual(references(t, 'kick'), ['code']);
+  renameTrack(t, 'kick', 'a$$b');
+  assert.match(generate(t), /^\$: a\$\$b\.fast\(2\)$/m);
+});
+
+test('getSound, setSound: comments aren\'t code', () => {
+  const t = parse('const kick = s("bd") // .bank("RolandTR808") .n(3)\n  .struct("x ~ ~ ~")\n').tracks[0];
+  assert.deepEqual(getSound(t), { name: 'bd', n: 0, bank: null });
+  setSound(t, { name: 'bd', bank: 'LinnDrum' });
+  assert.equal(t.head, 's("bd").bank("LinnDrum") // .bank("RolandTR808") .n(3)');
+  const own = parse('const kick = s("bd")\n  .bank("RolandTR909") // punchy\n  .struct("x ~ ~ ~")\n');
+  setSound(own.tracks[0], { name: 'bd', bank: null });
+  assert.equal(parse(generate(own)).tracks[0].kind, 'hit');
+  assert.match(generate(own), /\/\/ punchy/);
+});
+
+test('orbitOf: on the first line too, the last one counts', () => {
+  const orbit = (src) => orbitOf(parse(src).tracks[0]);
+  assert.equal(orbit('const pad = note("c3 ~ ~ ~").s("saw").orbit(3)\n  .gain(.5)\n'), 3);
+  assert.equal(orbit('const pad = note("c3 ~ ~ ~").s("saw").orbit(3)\n  .orbit(4)\n'), 4);
+  assert.equal(orbit('const pad = note("c3 ~ ~ ~").s("saw") // .orbit(3)\n'), 1);
+  assert.equal(orbit('const pad = note("c3 ~ ~ ~").s("saw")\n  .orbit("<1 2>")\n'), null);
+});
+
+test('generate: a tempo it didn\'t change stays as written', () => {
+  const src = `setcpm(133.333/4)\n\n${KICK}\nstack(\n  kick,\n)\n`;
+  assert.equal(again(src), src);
+});
+
+test('generate: a tune kept whole keeps its tempo line too', () => {
+  const src = 'setcpm(120/4)\n// anything\nfoo(\n';
+  const whole = { bpm: null, preamble: src.trimEnd().split('\n'), tracks: [], scenes: [], song: null, extra: [], mix: null, mode: 'none' };
+  assert.equal(generate(whole), src);
+});

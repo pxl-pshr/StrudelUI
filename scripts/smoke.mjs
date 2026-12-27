@@ -91,7 +91,10 @@ async function open(url, ready) {
 }
 
 const results = [];
+// npm run smoke -- <text>: only the checks whose name has it (and the first, which opens the app)
+const only = process.argv[2]?.toLowerCase();
 async function check(name, run) {
+  if (only && results.length && !name.toLowerCase().includes(only)) return;
   try {
     const detail = await run();
     results.push(['ok', name, detail ?? '']);
@@ -733,7 +736,7 @@ try {
         return { ran, held: JSON.parse(localStorage.getItem('beats-ui-v2'))?.held ?? false };`);
       r = { opened, reloaded, played };
     } finally {
-      await page(`localStorage.clear(); return true`).catch(() => {});
+      await page(`localStorage.clear(); sessionStorage.clear(); return true`).catch(() => {});
       await open(`${base}/index.html`, appReady);
     }
     if (!r.opened.loaded) throw new Error("the link's tune didn't load");
@@ -743,6 +746,232 @@ try {
     if (r.played.ran < 1) throw new Error("play didn't run the code");
     if (r.played.held) throw new Error('still held after play');
     return 'held through open and reload, runs on play';
+  });
+
+  await check('controls: hidden ones are hidden, bar and scene buttons keep focus, mute in song mode offers the live mix', async () => {
+    const r = await page(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const $ = (sel) => document.querySelector(sel);
+      const ed = $('strudel-editor').editor;
+      const before = ed.code;
+      const shown = (el) => el.getClientRects().length > 0;
+      const out = {};
+      try {
+        ed.setCode('// review controls\\nsetcpm(120/4)\\n\\nconst hats = s("hh")\\n  .struct("<[x ~ ~ ~] [~ ~ x ~]>")\\n\\nconst intro = stack(hats)\\n\\nconst song = arrange(\\n  [2, intro],\\n)\\n\\nconst mix = stack(\\n  hats,\\n)\\n\\nsong\\n');
+        await wait(600);
+        out.pump = shown($('#pump-ctl')); // no pump in this tune
+        $('#export').click();
+        await wait(100);
+        [...document.querySelectorAll('.export-panel button')].find((b) => b.textContent === 'code').click();
+        out.length = shown($('.export-panel label.ask'));
+        document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+        $('.tog[aria-label="hats mute"]').click();
+        out.muteSays = $('#announce').textContent;
+        $('#status button').click();
+        await wait(100);
+        out.loop = !/\\nsong\\s*$/.test(ed.code);
+
+        const focused = async (el) => { el.focus(); el.click(); await wait(100); return document.activeElement === el; };
+        out.bar = await focused(document.querySelectorAll('#pager .page')[1]);
+        out.scene = await focused($('.scene'));
+      } finally {
+        for (let i = 0; i < 8 && ed.code !== before; i++) {
+          $('#undo').click();
+          await wait(150);
+        }
+      }
+      out.restored = ed.code === before;
+      return out;`);
+    if (r.pump || r.length) throw new Error(`hidden but shown: pump ${r.pump}, export length for code ${r.length}`);
+    if (!/scenes decide/.test(r.muteSays) || !r.loop) throw new Error(`mute in song mode: "${r.muteSays}", loop ${r.loop}`);
+    if (!r.bar || !r.scene) throw new Error(`focus kept: bar ${r.bar}, scene ${r.scene}`);
+    if (!r.restored) throw new Error("undo didn't bring the tune back");
+  });
+
+  await check('drops: a sample pack with a MIDI file or a readme imports its audio; the open picker closes with its tune', async () => {
+    const r = await page(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const $ = (sel) => document.querySelector(sel);
+      const { zip } = await import('/zip.js');
+      const sounds = await import('/sounds.js');
+      const ed = $('strudel-editor').editor;
+      const before = ed.code;
+      const wav = new Blob(['not audio'], { type: 'audio/wav' });
+      const drop = async (...files) => {
+        const dt = new DataTransfer();
+        for (const f of files) dt.items.add(f);
+        window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+        await wait(900);
+      };
+      const out = {};
+      try {
+        await drop(new File([wav], 'reviewdrop.wav', { type: 'audio/wav' }), new File(['MThd'], 'loop.mid', { type: 'audio/midi' }));
+        out.pack = { same: ed.code === before, says: $('#announce').textContent };
+        const z = await zip([{ name: 'pack/README.txt', blob: new Blob(['Thanks for downloading']) }, { name: 'pack/reviewsnap/a.wav', blob: wav }]);
+        await drop(new File([z], 'pack.zip', { type: 'application/zip' }));
+        out.readme = { same: ed.code === before, says: $('#announce').textContent };
+        // a tune and its samples together: both
+        const script = '// review both\\nconst x = s("reviewboth")\\n  .struct("x")\\n\\nstack(\\n  x,\\n)\\n';
+        await drop(new File([script], 'both.js', { type: 'text/javascript' }), new File([wav], 'reviewboth.wav', { type: 'audio/wav' }));
+        out.both = { opened: ed.code === script, missing: !!$('.chip .miss') };
+        $('#undo').click();
+        await wait(200);
+        out.names = sounds.userSoundNames().filter((n) => /review(drop|snap)|loop/.test(n)).sort().join();
+
+        $('#rack .row .chip').click();
+        await wait(150);
+        out.open = !!$('.pop.picker');
+        await drop(new File(['// review other\\nconst x = s("hh")\\n  .struct("x")\\n\\nstack(\\n  x,\\n)\\n'], 'other.js', { type: 'text/javascript' }));
+        out.closed = !$('.pop.picker');
+      } finally {
+        for (let i = 0; i < 4 && ed.code !== before; i++) {
+          $('#undo').click();
+          await wait(200);
+        }
+        for (const n of ['reviewdrop', 'reviewsnap', 'reviewboth', 'loop']) await sounds.removeUserSound(n).catch(() => {});
+      }
+      // Esc after a click on a panel's own text
+      $('#settings').click();
+      await wait(100);
+      const title = $('.settings-panel .fx-title');
+      title.closest('.pop').focus();
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      out.esc = !$('.settings-panel');
+      out.restored = ed.code === before;
+      return out;`);
+    if (!r.pack.same || !/loop\.mid wasn't opened/.test(r.pack.says)) throw new Error(`audio + MIDI: ${JSON.stringify(r.pack)}`);
+    if (!r.readme.same) throw new Error('a pack\'s readme opened as the tune');
+    if (!r.both.opened || r.both.missing) throw new Error(`a tune with its samples: ${JSON.stringify(r.both)}`);
+    if (r.names !== 'reviewdrop,reviewsnap') throw new Error(`imported ${r.names}`);
+    if (!r.open || !r.closed) throw new Error(`picker opened ${r.open}, closed with its tune ${r.closed}`);
+    if (!r.esc) throw new Error("Esc didn't close the panel");
+    if (!r.restored) throw new Error("undo didn't bring the tune back");
+  });
+
+  await check('export: a stretched first note plays, synced tremolo starts each bar alike, notes no track owns are reported', async () => {
+    const r = await page(`
+      const { renderMix, renderStems, collect } = await import('/export.js');
+      const cps = 0.5;
+      const rms = (b, from, to) => { const d = b.getChannelData(0).subarray(Math.round(from * b.sampleRate), Math.round(to * b.sampleRate)); return Math.sqrt(d.reduce((n, x) => n + x * x, 0) / d.length); };
+      const note = (begin, duration, extra = {}) => ({ value: { s: 'sine', note: 60, ...extra }, begin, duration });
+      const [a, b, stems] = await Promise.all([
+        renderMix([note(0, 0.5, { stretch: 1 }), note(1, 0.5, { stretch: 1 })], 2, cps),
+        renderMix([0, 1, 2].map((c) => note(c, 1, { tremolosync: 1, tremolodepth: 1 })), 3, 130 / 240),
+        renderStems([{ ...note(0, 0.5), at: 5 }, note(0.5, 0.5)], [{ id: 'a', range: [0, 10] }], 1, cps),
+      ]);
+      return {
+        first: rms(a, 0.1, 0.8), second: rms(a, 2.1, 2.8), start: a.length / a.sampleRate,
+        bars: [0, 1, 2].map((c) => +rms(b, (c * 240) / 130 + 0.02, (c * 240) / 130 + 0.3).toFixed(3)),
+        stems: stems.map((s) => s.name).join(), loose: stems.loose,
+      };`);
+    if (!(r.first > 0.01) || Math.abs(r.first / r.second - 1) > 0.2) throw new Error(`stretched notes: ${r.first} then ${r.second}`);
+    if (Math.max(...r.bars) > Math.min(...r.bars) * 1.1) throw new Error(`the tremolo starts differently each bar: ${r.bars.join(' ')}`);
+    if (Math.abs(r.start - 6) > 0.01) throw new Error(`the mix is ${r.start} s long, not 6 (4 + the tail)`);
+    if (r.stems !== 'a' || r.loose !== 1) throw new Error(`stems ${r.stems}, ${r.loose} left out`);
+    return `first ${r.first.toFixed(2)}, second ${r.second.toFixed(2)} · tremolo ${r.bars.join(' ')}`;
+  });
+
+  await check("an opened tune's code runs only on play: a zip with clashing samples, redo (stopped and playing), a save", async () => {
+    const r = await page(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const { zip } = await import('/zip.js');
+      const sounds = await import('/sounds.js');
+      const ed = document.querySelector('strudel-editor').editor;
+      const before = ed.code;
+      const play = async () => { document.querySelector('#play').click(); await wait(600); };
+      const ran = () => globalThis.reviewHeld ?? 0;
+      // a line that leaves a mark when it runs, and a code track (shown by running the code)
+      const tune = (title, sound) => '// ' + title + '\\nglobalThis.reviewHeld = (globalThis.reviewHeld ?? 0) + 1\\nsetcpm(120/4)\\n\\nconst hit = s("' + sound + '")\\n  .struct("x ~ ~ ~")\\n\\nconst chirp = s("' + sound + '*4").every(2, (x) => x.fast(2))\\n\\nstack(\\n  hit,\\n  chirp,\\n)\\n';
+      const drop = async (file, title) => {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+        for (let i = 0; i < 100 && !ed.code.startsWith('// ' + title); i++) await wait(100);
+        await wait(500);
+      };
+      const out = {};
+      try {
+        // the zip has its own bd, a built-in here: its samples go under bd_2 and the code is renamed to match
+        const z = await zip([{ name: 'review.js', blob: new Blob([tune('review clash', 'bd')]) }, { name: 'samples/bd/z.wav', blob: new Blob(['not audio']) }]);
+        await drop(new File([z], 'review.zip', { type: 'application/zip' }), 'review clash');
+        out.zipOpened = ran();
+        out.zipRenamed = /s\\("bd_2"\\)/.test(ed.code) && /s\\("bd_2\\*4"\\)/.test(ed.code);
+        document.querySelector('#undo').click();
+        await wait(200);
+
+        // one whose sound is also built from pieces: the rename doesn't hold, so play puts it back and says so
+        const pieces = '// review pieces\\nsetcpm(120/4)\\n\\nconst hit = s("bd")\\n  .struct("x ~ ~ ~")\\n\\nconst built = s(String.fromCharCode(98, 100))\\n  .struct("~ x ~ ~")\\n\\nstack(\\n  hit,\\n  built,\\n)\\n';
+        const z2 = await zip([{ name: 'review.js', blob: new Blob([pieces]) }, { name: 'samples/bd/z.wav', blob: new Blob(['not audio']) }]);
+        await drop(new File([z2], 'review.zip', { type: 'application/zip' }), 'review pieces');
+        out.piecesRenamed = ed.code !== pieces;
+        document.querySelector('#play').click();
+        for (let i = 0; i < 80 && !ed.repl.scheduler.started; i++) await wait(100);
+        out.pieces = { back: ed.code === pieces, plays: ed.repl.scheduler.started, says: document.querySelector('#announce').textContent };
+        await play();
+        for (let i = 0; i < 4 && ed.code !== before; i++) {
+          document.querySelector('#undo').click();
+          await wait(200);
+        }
+
+        const file = new File([tune('review held', 'hh')], 'review.js', { type: 'text/javascript' });
+        await drop(file, 'review held');
+        document.querySelector('#undo').click();
+        await wait(200);
+        await ed.repl.evaluate(ed.code, false); // the tune before it runs: that releases nothing of the other's
+        globalThis.reviewHeld = 0;
+        document.querySelector('#redo').click();
+        await wait(500);
+        out.redone = ran();
+        document.querySelector('#undo').click();
+        await wait(200);
+        await play();
+        document.querySelector('#redo').click();
+        await wait(500);
+        out.redonePlaying = ran();
+        out.stopped = !ed.repl.scheduler.started;
+
+        // saved before it ever played, then opened from the save
+        document.querySelector('#save').click();
+        await wait(150);
+        document.querySelector('.ask-panel .link').click();
+        await wait(200);
+        document.querySelector('#file').click();
+        await wait(150);
+        [...document.querySelectorAll('.menu-item')].find((b) => b.textContent === 'open saved…').click();
+        await wait(150);
+        [...document.querySelectorAll('.saved .menu-item')].find((b) => b.textContent.includes('review held')).click();
+        await wait(600);
+        out.saved = ran();
+        await play();
+        out.played = ran();
+        await play();
+        // played once: undo and redo treat it like any tune
+        document.querySelector('#undo').click();
+        await wait(200);
+        document.querySelector('#redo').click();
+        await wait(500);
+        out.after = ran();
+      } finally {
+        if (ed.repl.scheduler.started) document.querySelector('#play').click();
+        for (let i = 0; i < 8 && ed.code !== before; i++) {
+          document.querySelector('#undo').click();
+          await wait(200);
+        }
+        (await import('/files.js')).deleteTune('review held');
+        await sounds.removeUserSound('bd_2').catch(() => {});
+      }
+      out.restored = ed.code === before;
+      return out;`);
+    if (r.zipOpened) throw new Error(`opening the zip ran its code ${r.zipOpened} times`);
+    if (!r.zipRenamed) throw new Error("the zip's code wasn't renamed to its samples");
+    if (!r.piecesRenamed || !r.pieces.back || !r.pieces.plays || !/couldn't safely rename bd/.test(r.pieces.says)) throw new Error(`a rename that doesn't hold: ${JSON.stringify(r.pieces)}`);
+    if (r.redone) throw new Error('redo ran a tune that was never played');
+    if (r.redonePlaying || !r.stopped) throw new Error(`redo while playing: ran ${r.redonePlaying}, stopped ${r.stopped}`);
+    if (r.saved) throw new Error('opening it from a save ran it');
+    if (r.played < 1) throw new Error("play didn't run it");
+    if (r.after <= r.played) throw new Error('still held after it was played');
+    if (!r.restored) throw new Error("undo didn't bring the tune back");
   });
 
   await check('Hydra\'s canvas goes behind the code panel at its size, and goes when the code stops using it or another tune opens', async () => {
@@ -787,24 +1016,30 @@ try {
   await check('middle widths (tablets, car screens): track rows fit, their sliders in the mixer', async () => {
     try {
       const out = [];
-      for (const width of [860, 780]) {
-        await send('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false });
+      for (const [width, mobile] of [[860, false], [780, false], [860, true], [780, true]]) { // mobile: a touch screen, with bigger controls
+        await send('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile });
+        await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
         await new Promise((r) => setTimeout(r, 300));
         out.push(await page(`
           const rw = document.querySelector('.rack-wrap');
           const step = document.querySelector('#rack .row .step').getBoundingClientRect();
           return {
             width: ${width},
+            touch: ${mobile},
+            asked: matchMedia('(pointer: coarse)').matches,
+            target: document.querySelector('#rack .tog').offsetWidth,
+            step: Math.round(step.width),
             overflow: rw.scrollWidth - rw.clientWidth,
             square: Math.abs(step.width - step.height) < 1,
             togs: new Set([...document.querySelectorAll('#rack .row .togs')].map((t) => Math.round(t.getBoundingClientRect().left))).size,
             mixer: document.querySelectorAll('#mix-rows .mix-row').length > 0 && !!document.querySelector('#mixer').getClientRects().length,
           };`));
       }
-      const bad = out.filter((r) => r.overflow > 0 || !r.square || r.togs !== 1 || !r.mixer);
+      const bad = out.filter((r) => r.overflow > 0 || !r.square || r.togs !== 1 || !r.mixer || r.asked !== r.touch || r.target < (r.touch ? 32 : 22));
       if (bad.length) throw new Error(JSON.stringify(bad));
-      return '860 and 780 px wide';
+      return out.map((r) => `${r.width}${r.touch ? ' touch' : ''}: steps ${r.step}, buttons ${r.target}`).join(' · ');
     } finally {
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await send('Emulation.clearDeviceMetricsOverride');
     }
   });

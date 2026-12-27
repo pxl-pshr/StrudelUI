@@ -2,6 +2,7 @@
 // plays (one shared Strudel engine, one example at a time), shows its grid
 // and opens in StrudelUI.
 
+import { unlockAudio } from './sounds.js';
 import './vendor/strudel-repl/index.mjs'; // defines <strudel-editor>
 import { parse, STEPS } from './code.js';
 import { h } from './popover.js';
@@ -95,7 +96,7 @@ function example(pre, index) {
     update();
     // live: while it plays, re-evaluate shortly after typing stops
     clearTimeout(typing);
-    if (active === ex) typing = setTimeout(() => run(ex), 400);
+    if (active === ex) typing = setTimeout(() => active === ex && run(ex), 400);
   });
   code.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -124,12 +125,14 @@ function example(pre, index) {
 }
 
 async function run(ex) {
+  unlockAudio();
   if (active && active !== ex) markStopped(active);
   active = ex;
   ex.box.classList.add('playing');
   ex.play.textContent = '■ stop';
   ex.err.textContent = '';
   await player.prebaked;
+  if (active !== ex) return; // stopped, or another one started, while the sounds loaded
   await player.repl.evaluate(ex.code.value);
   const error = player.repl.state.evalError;
   if (error) ex.err.textContent = `error: ${error.message ?? error}`;

@@ -72,3 +72,10 @@ test('soundsIn: names used in strings, whole words only', () => {
   const code = 'const a = s("shaker:2").bank("x")\nconst b = s("<tp_fx [hh shaker2]>")\n// kick_old\nconst shaker_x = 1\n';
   assert.deepEqual(soundsIn(code, ['shaker', 'shaker2', 'tp_fx', 'tp', 'kick_old', 'shaker_x', 'hat']), ['shaker', 'shaker2', 'tp_fx', 'kick_old']);
 });
+
+test('unzip: a password-protected zip says so', async () => {
+  const bytes = new Uint8Array(await (await zip([{ name: 'a.js', blob: new Blob(['x']) }])).arrayBuffer());
+  const at = bytes.findIndex((_, i) => bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 1 && bytes[i + 3] === 2);
+  bytes[at + 8] |= 1;
+  await assert.rejects(unzip(new Blob([bytes])), /password-protected/);
+});

@@ -6,11 +6,11 @@ import {
   addScene, removeScene, addSongEntry, songLength, toMidi, fromMidi, num, freeOrbit, soundsIn, renameSounds, forStrudel, setTrim,
 } from './code.js';
 import { DEFAULT_TUNE, DEFAULT_NAME } from './default.js';
-import { loadBankNames, loadUserSamples, userSoundNames, userSoundFiles, deleteAllUserSamples, catalog, banks, bankName, hasSound, isSample, countOf, audition, addFiles, tuneSamples, reassertUserSounds, filesFromDrop } from './sounds.js';
+import { loadBankNames, loadUserSamples, userSoundNames, userSoundFiles, deleteAllUserSamples, catalog, banks, bankName, hasSound, isSample, isAudio, countOf, audition, unlockAudio, addFiles, tuneSamples, reassertUserSounds, filesFromDrop } from './sounds.js';
 import { openPicker } from './picker.js';
 import { openTrim } from './trim.js';
 import { openSettings, applyEditorSettings, applyOutput } from './settings.js';
-import { popover, menu, h, isPhone } from './popover.js';
+import { popover, menu, h, isPhone, closePopover } from './popover.js';
 import { collect, renderMix, renderStems, fitsInMemory, wav, peakDb, startRecording, download } from './export.js';
 import { zip } from './zip.js';
 import { listTunes, getTune, saveTune, deleteTune, fileName, pickFile, readTuneFile, isZip } from './files.js';
@@ -34,11 +34,15 @@ new ResizeObserver(([e]) => document.documentElement.style.setProperty('--head',
 // The code in the editor is the tune. The grid is a view of it: `tune` is the
 // code parsed (code.js), and grid edits write new code back into the editor.
 
+// autosaved twice: for this tab (sessionStorage), so two tabs don't write over
+// each other's tune, and for the next one opened (localStorage)
 function loadSaved() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE));
-    if (typeof s?.code === 'string') return s;
-  } catch {}
+  for (const store of ['sessionStorage', 'localStorage']) {
+    try {
+      const s = JSON.parse(globalThis[store].getItem(STORE));
+      if (typeof s?.code === 'string') return s;
+    } catch {}
+  }
   return { code: DEFAULT_TUNE, name: DEFAULT_NAME };
 }
 
@@ -50,24 +54,35 @@ let tuneName = saved.name ?? 'untitled';
 let savedAs = saved.savedAs ?? null; // the named save this tune came from: cmd+s only overwrites that one
 // A tune from outside (a link, a file, a zip) is held: shown, but its code
 // doesn't run until play, ctrl+enter, export or record (like strudel.cc's
-// links), so opening one can't run its JavaScript. Kept in the autosave.
-let held = !!saved.held;
+// links), so opening one can't run its JavaScript. false, or { rename }: a
+// zip's sound renames, checked by running the code, so on that first run
+// (confirmRename). Kept in the autosave, named saves and undo.
+let held = saved.held ? { rename: saved.held.rename } : false;
 
-let saveTimer;
+let saveTimer = null;
 let storageWarned = false;
 let wiping = false; // settings → reset everything: no autosave may follow it
 function save() {
   if (wiping) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify({ code, name: tuneName, savedAs, ...(held && { held }) }));
-    } catch {
-      if (!storageWarned) status('autosave failed: browser storage is full · download the code to keep it', true);
-      storageWarned = true;
-    }
-  }, 200);
+  saveTimer = setTimeout(autosave, 200);
 }
+function autosave() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  const now = JSON.stringify({ code, name: tuneName, savedAs, ...(held && { held }) });
+  try {
+    sessionStorage.setItem(STORE, now);
+  } catch {}
+  try {
+    localStorage.setItem(STORE, now);
+  } catch {
+    if (!storageWarned) status('autosave failed: browser storage is full · download the code to keep it', true);
+    storageWarned = true;
+  }
+}
+// closing or leaving right after a change: write it now, not in 200 ms
+addEventListener('pagehide', () => saveTimer && !wiping && autosave());
 
 const track = (id) => tune.tracks.find((t) => t.id === id);
 const isAudible = (t) => audible(tune, t);
@@ -97,14 +112,22 @@ const stopHydra = () => {
 // a held tune, and one whose code no longer starts Hydra clears it.
 {
   const evaluate = editor.repl.evaluate;
-  editor.repl.evaluate = (...args) => {
-    if (held) {
-      held = false;
-      save();
-    }
-    if (typeof args[0] === 'string' && !startsHydra(args[0])) stopHydra();
-    return evaluate(...args);
+  editor.repl.evaluate = (src, ...rest) => {
+    const rename = release();
+    if (typeof src === 'string' && !startsHydra(src)) stopHydra();
+    if (rename) return confirmRename(rename, src).then((checked) => evaluate(checked, ...rest));
+    return evaluate(src, ...rest);
   };
+}
+// the tune runs: it's held no more, in undo's snapshots of it too. Returns its
+// renames still to check, if any.
+function release() {
+  if (!held) return null;
+  const was = held;
+  held = false;
+  for (const snap of [...past, ...future]) if (snap.held === was) snap.held = false;
+  save();
+  return was.rename;
 }
 // Hydra (await initHydra() in the code) adds a full-window canvas to <body>,
 // over the whole app. Move it into the code panel (the stylesheet puts it behind
@@ -208,7 +231,7 @@ let lastChange = 0;
 let lastMerge = false;
 // merge: true = part of a continuous gesture, folded into the step before;
 // 'start' = the first change of a gesture (a step of its own that the rest fold into)
-const snapshot = (c = code) => ({ code: c, name: tuneName, savedAs });
+const snapshot = (c = code) => ({ code: c, name: tuneName, savedAs, held });
 function remember(before, merge = false) {
   const now = Date.now();
   const folds = merge === true && lastMerge && now - lastChange < 700;
@@ -218,15 +241,21 @@ function remember(before, merge = false) {
   lastMerge = merge;
   future.length = 0;
 }
-// a snapshot is the code, the tune's name and the save it came from, so
-// undoing an open also undoes the name (and cmd+s can't save over another)
+// a snapshot is the code, the tune's name, the save it came from and whether
+// it's held, so undoing an open also undoes the name (and cmd+s can't save over
+// another), and going back to a tune that never ran doesn't run it
 function restore(snap) {
   clearTimeout(parseTimer);
+  const was = tune.tracks.map((t) => t.id);
+  const other = snap.name !== tuneName;
   code = snap.code;
   tuneName = snap.name;
   savedAs = snap.savedAs;
+  held = snap.held;
+  if (held && playing) editor.stop();
   writeCode(snap.code);
   adopt(snap.code);
+  if (other || was.some((id) => !track(id))) closePopover(); // its track is gone
   showName();
   save();
   render();
@@ -362,15 +391,6 @@ function toggle() {
   }
 }
 
-// iPhone / iPad, run inside the tap: play as media, so the silent switch
-// doesn't mute it (Safari 17+), and resume the audio context now, since
-// Strudel's own start (on mousedown) finishes after the gesture has ended
-function unlockAudio() {
-  if (navigator.audioSession) navigator.audioSession.type = 'playback';
-  const ctx = globalThis.getAudioContext?.();
-  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
-}
-
 // phones: everything else in the header, in a sheet from ⋯. Tempo, pump and
 // kit move into it while it's open (so they keep their handlers and mappings)
 const moreBtn = $('#more');
@@ -459,7 +479,7 @@ kit.addEventListener('change', () => {
 // user samples: files or folders dropped anywhere, or picked
 let onImported = null; // set by importFiles: gets the names of the sounds added
 // quiet: leave a pending "import files…" (onImported) for its own import
-async function takeFiles(list, { quiet = false } = {}) {
+async function takeFiles(list, { quiet = false, skipped = null } = {}) {
   let added;
   try {
     added = await addFiles(list);
@@ -469,6 +489,7 @@ async function takeFiles(list, { quiet = false } = {}) {
   if (!added.length) return status('no audio files in that drop', true);
   const notes = [
     ...added.filter((a) => a.replaces).map((a) => `${a.name} now replaces the built-in ${a.name}`),
+    ...(skipped ? [`${skipped} wasn't opened: drop it on its own for that`] : []),
     ...(added.some((a) => !a.stored) ? ["couldn't store them, so they're here for this visit only"] : []),
   ];
   const what = added.map((a) => `${a.name} ×${a.count}${a.added < a.count ? ` (+${a.added})` : ''}`).join(', ');
@@ -517,10 +538,15 @@ window.addEventListener('drop', async (e) => {
   dragDepth = 0;
   document.body.classList.remove('dropping');
   const list = await filesFromDrop(e.dataTransfer);
-  // a tune file (.js, a .zip from "download with samples", or MIDI) opens; audio goes to the user samples
+  // a tune file (.js, a .zip from "download with samples", or MIDI) opens; audio
+  // goes to the user samples: with a .js tune first, so it opens with them, while a
+  // sample pack's own MIDI files and zips are left alone
   const tune = list.find(({ file }) => isZip(file) || isMidi(file) || /\.(js|strudel)$/i.test(file.name));
-  if (tune) openTuneFile(tune.file);
-  else takeFiles(list);
+  const pack = list.some(({ file }) => isAudio(file));
+  const script = tune && !isZip(tune.file) && !isMidi(tune.file);
+  if (pack) await takeFiles(list, { skipped: script ? null : tune?.file.name });
+  if (tune && (script || !pack)) openTuneFile(tune.file);
+  else if (!pack) takeFiles(list);
 });
 
 // A second Strudel engine, never started, for checking a tune zip's sound
@@ -575,6 +601,27 @@ async function renameCheck(before, after, renames) {
   return { holds: !!b && a.length === b.length && norm(a, renames) === norm(b), plays };
 }
 
+// A zip's sound renames, on the tune's first run: checked with the second
+// engine (without it, a rename is only unsure). One that doesn't hold is put
+// back, with what to change by hand. Returns the code to run.
+async function confirmRename({ original, renamed, renames }, src) {
+  status('checking its sounds…');
+  const { holds, plays } = await renameCheck(original, renamed, Object.fromEntries(renames)).catch(() => ({ holds: false, plays: null }));
+  const unsure = holds ? [] : renames.filter(([from]) => !plays || plays.has(from)); // not one the code only reaches through .bank()
+  if (!unsure.length) return src;
+  if (src === renamed && code === renamed && renamed !== original) {
+    remember(code);
+    code = original;
+    writeCode(code);
+    adopt(code);
+    save();
+    render();
+    src = original;
+  }
+  status(unsure.map(([from, to]) => `your ${from} is a different sound, so this tune's samples are ${to}, but StrudelUI couldn't safely rename ${from} in its code: change it there to hear them`).join(' · '), true);
+  return src;
+}
+
 // a .js tune, or a .zip with the tune and its samples (imported first)
 async function openTuneFile(file) {
   if (isMidi(file)) return openMidiFile(file);
@@ -588,6 +635,7 @@ async function openTuneFile(file) {
     let notes = '';
     let warn = false;
     let sounds = [];
+    let rename = null; // still to check, by running the code: on its first run
     if (f.samples.length) {
       await editor.prebaked; // built-in names are known
       const t = await tuneSamples(f.samples);
@@ -602,23 +650,16 @@ async function openTuneFile(file) {
       if (added) {
         sounds = t.sounds;
         if (t.renames.length) {
-          const renames = Object.fromEntries(t.renames);
-          const renamed = renameSounds(code, renames);
-          // the check needs the second engine; without it, the rename is only unsure
-          const { holds, plays } = await renameCheck(code, renamed, renames).catch(() => ({ holds: false, plays: null }));
-          if (holds) code = renamed;
+          const renamed = renameSounds(code, Object.fromEntries(t.renames));
           for (const [from, to] of t.renames) {
-            if (holds) notes += ` · your ${from} is a different sound, so this tune's is ${to}`;
-            else if (plays && !plays.has(from)) notes += ` · your ${from} is a different sound, so this tune's ${from} samples are under ${to}`; // the code never plays plain `from`
-            else {
-              notes += ` · your ${from} is a different sound, so this tune's samples are ${to}, but StrudelUI couldn't safely rename ${from} in its code: change it there to hear them`;
-              warn = true;
-            }
+            notes += ` · your ${from} is a different sound, so this tune's ${renamed === code ? `${from} samples are under` : 'is'} ${to}`;
           }
+          rename = { original: code, renamed, renames: t.renames };
+          code = renamed;
         }
       }
     }
-    loadTune(code, { name: f.name, held: true });
+    loadTune(code, { name: f.name, held: { rename } });
     openedStatus(`opened ${f.name}${sounds.length ? ` with its samples (${sounds.join(', ')})` : ''}${notes}`, warn);
   } catch (err) {
     status(`couldn't open ${file.name}: ${err.message ?? err}`, true);
@@ -686,6 +727,7 @@ const showName = () => {
 
 // replace the whole tune (undoable like any edit)
 function loadTune(src, meta = {}) {
+  closePopover();
   stopHydra(); // another tune: the last one's visuals go (this one's start when it runs)
   syncFromCode();
   remember(code);
@@ -695,7 +737,7 @@ function loadTune(src, meta = {}) {
   adopt(code);
   tuneName = meta.name ?? tuneName;
   savedAs = meta.savedAs ?? null;
-  held = !!meta.held;
+  held = meta.held ? { rename: meta.held.rename } : false; // an object of its own: release() finds this opening's snapshots by it
   if (held && playing) editor.stop();
   page = 0;
   showName();
@@ -755,7 +797,7 @@ function retitle(name) {
 function saveAs(name) {
   try {
     retitle(name);
-    saveTune(name, { code });
+    saveTune(name, { code, ...(held && { held }) });
     tuneName = savedAs = name;
     showName();
     save();
@@ -792,7 +834,7 @@ function openSaved(anchor) {
     open.title = `saved ${new Date(t.saved).toLocaleString()}`;
     open.addEventListener('click', () => {
       pop.close();
-      loadTune(t.code, { name: t.name, savedAs: t.name });
+      loadTune(t.code, { name: t.name, savedAs: t.name, held: t.held });
       openedStatus(`opened ${t.name}`);
     });
     const del = h('button', 'snd-del', '×');
@@ -803,7 +845,7 @@ function openSaved(anchor) {
       deleteTune(t.name);
       row.remove();
       status(`deleted saved tune ${t.name}`, false, { label: 'undo', run: () => {
-        saveTune(t.name, { code: t.code });
+        saveTune(t.name, { code: t.code, ...(t.held && { held: t.held }) });
         status(`restored ${t.name}`);
       } });
     });
@@ -935,8 +977,10 @@ async function exportAudio(asStems, bars) {
     status(`rendering ${tracks.length} stems…`);
     const out = await renderStems(haps, tracks, bars, cps);
     status('zipping…');
+    const loose = out.loose ? ` · ${out.loose} note${out.loose > 1 ? 's' : ''} couldn't be matched to a track (a sound in '…' or a variable): only the mix has them` : '';
+    if (!out.length) throw new Error(`no stems to make${loose}`);
     download(await zip(out.map((s) => ({ name: `${name}/${s.name}.wav`, blob: wav(s.buffer) }))), `${name}-stems.zip`);
-    status(`exported ${out.length} stems · ${bars} bars · ${name}-stems.zip${missed(out.failed ?? [])}`, (out.failed ?? []).length > 0);
+    status(`exported ${out.length} stem${out.length > 1 ? 's' : ''} · ${bars} bars · ${name}-stems.zip${missed(out.failed)}${loose}`, out.failed.length > 0 || out.loose > 0);
   } catch (err) {
     status(`export failed: ${err.message ?? err}`, true);
   } finally {
@@ -964,18 +1008,21 @@ recBtn.addEventListener('click', async () => {
     }
     return;
   }
-  if (!playing) {
-    unlockAudio();
-    syncFromCode();
-    await editor.evaluate();
-  }
+  recBtn.disabled = true; // until it runs: a second click would start another
   try {
+    if (!playing) {
+      unlockAudio();
+      syncFromCode();
+      await editor.evaluate();
+    }
     recording = await startRecording();
     recBtn.classList.add('live');
     recBtn.textContent = '■ stop rec';
     status('recording · press stop rec to save a WAV');
   } catch (err) {
     status(`can't record: ${err.message ?? err}`, true);
+  } finally {
+    recBtn.disabled = false;
   }
 });
 
@@ -1265,8 +1312,8 @@ function buildRow(t) {
   soloBtn.title = 'solo';
   mute.dataset.map = `mute:${id}`;
   soloBtn.dataset.map = `solo:${id}`;
-  mute.addEventListener('click', () => edit(() => (track(id).mute = !track(id).mute)));
-  soloBtn.addEventListener('click', () => edit(() => (track(id).solo = !track(id).solo)));
+  mute.addEventListener('click', () => toggleMix(id, 'mute'));
+  soloBtn.addEventListener('click', () => toggleMix(id, 'solo'));
   const fx = h('button', 'tog fx', 'fx');
   fx.type = 'button';
   fx.setAttribute('aria-label', `${id} effects`);
@@ -1302,6 +1349,15 @@ function buildRow(t) {
 
   // knobs: every set of sliders showing this track (the row's, the mixer's, an open ⋯ sheet's)
   return { row, mix, kind: t.kind, cells, mute, solo: soloBtn, knobs: [inputs, mixKnobs.inputs], chip, fx, barsTag };
+}
+
+// mute / solo change the live mix, which the song doesn't play
+function toggleMix(id, key) {
+  if (tune.mode !== 'song') return edit(() => (track(id)[key] = !track(id)[key]));
+  status('song mode: scenes decide what plays', false, { label: `play the live mix to ${key}`, run: () => {
+    edit(() => setMode(tune, 'loop'));
+    status('loop mode · the live mix plays');
+  } });
 }
 
 // a track's ⋯: length, copy / paste its bar, rename, duplicate, delete. On a
@@ -1585,7 +1641,8 @@ function syncRow(t, r) {
   r.mute.setAttribute('aria-pressed', !!t.mute);
   r.solo.setAttribute('aria-pressed', !!t.solo);
   const fromMixCode = t.inMixCode && !t.listed;
-  r.mute.disabled = r.solo.disabled = !tune.mix || tune.mode === 'song' || fromMixCode;
+  r.mute.disabled = r.solo.disabled = !tune.mix || fromMixCode;
+  for (const b of [r.mute, r.solo]) b.setAttribute('aria-disabled', b.disabled || tune.mode === 'song'); // the song: a click says why
   r.mute.title = tune.mode === 'song' ? 'song mode: scenes decide what plays'
     : !tune.mix ? 'no live mix in the code'
     : fromMixCode ? "plays from the mix's own code: mute it there" : 'mute';
@@ -1835,12 +1892,37 @@ function pasteBar() {
   status(`pasted into bar ${page + 1} on ${n} tracks${skipped ? ` · ${skipped} shorter ones loop and were left alone` : ''}`);
 }
 
+// Bring a row of buttons in line with newly built ones, keeping those that read
+// the same: replacing them all drops keyboard focus, and loses a click under way
+// (the bar row redraws every bar while playing). A kept button keeps its first
+// handler, so these handlers look things up by place or name when they run.
+function refresh(row, next) {
+  const sync = (old, el) => {
+    if (old.className !== el.className) old.className = el.className;
+    if (old.title !== el.title) old.title = el.title;
+    if ('disabled' in el) old.disabled = el.disabled;
+    [...el.children].forEach((c, i) => sync(old.children[i], c));
+  };
+  const now = [...row.children];
+  next.forEach((el, i) => {
+    const old = now[i];
+    if (!old) row.append(el);
+    else if (old.tagName === el.tagName && old.textContent === el.textContent && old.children.length === el.children.length) sync(old, el);
+    else {
+      const focused = old.contains(document.activeElement);
+      old.replaceWith(el);
+      if (focused) (el.matches('button') ? el : el.querySelector('button'))?.focus({ preventScroll: true });
+    }
+  });
+  for (const old of now.slice(next.length)) old.remove();
+}
+
 const pager = $('#pager');
 let pageBtns = [];
 function renderPager() {
   const L = pages();
   const bits = [h('span', 'pager-label', 'bar')];
-  pageBtns = Array.from({ length: L }, (_, i) => {
+  const bars = Array.from({ length: L }, (_, i) => {
     const b = h('button', `page${i === page ? ' on' : ''}${playing && i === currentBar % L ? ' playing' : ''}`, String(i + 1));
     b.type = 'button';
     b.setAttribute('aria-label', `bar ${i + 1}`);
@@ -1872,7 +1954,7 @@ function renderPager() {
     renderPager();
   });
   bits.push(
-    ...pageBtns,
+    ...bars,
     act('+', 'add a bar (a copy of the last one)', addBar, L >= MAX_BARS),
     act('−', 'remove the last bar', removeBar, L === 1),
     h('span', 'pager-gap'),
@@ -1880,7 +1962,8 @@ function renderPager() {
     act('paste', `paste into this bar (${MOD}+v)`, pasteBar, !clip),
     followBtn,
   );
-  pager.replaceChildren(...bits);
+  refresh(pager, bits);
+  pageBtns = [...pager.querySelectorAll('.page')];
   markControls();
 }
 
@@ -1888,7 +1971,9 @@ function renderPager() {
 // A scene is a set of tracks (const intro = stack(kick, hats)). Clicking one
 // sets the live mix to it. The song plays scenes in order for so many bars.
 
-const arrangeEl = $('#arrange');
+const sceneRow = h('div', 'arr-row');
+const songRow = h('div', 'arr-row');
+$('#arrange').append(sceneRow, songRow);
 let stage = null; // ids playing in the current song section, while the song plays
 let section = -1;
 
@@ -1998,10 +2083,8 @@ function renderArrange() {
     wrap.append(b, more);
     return wrap;
   });
-  const sceneRow = h('div', 'arr-row');
-  sceneRow.append(h('span', 'arr-label', 'scenes'), ...scenes, chip('link', '+ scene', newScene, 'save the tracks playing now as a scene'));
+  refresh(sceneRow, [h('span', 'arr-label', 'scenes'), ...scenes, chip('link', '+ scene', newScene, 'save the tracks playing now as a scene')]);
 
-  const songRow = h('div', 'arr-row');
   const entries = (tune.song?.entries ?? []).map((e, i) =>
     chip(`entry${tune.mode === 'song' && section === i ? ' on' : ''}`, `${e.scene} ×${e.bars}`, (ev) => entryMenu(ev.currentTarget, i), 'bars, order, remove'),
   );
@@ -2017,9 +2100,10 @@ function renderArrange() {
     status(`song mode · ${songLength(tune)} bars, then it starts over`);
   }, 'play the song (arrange)');
   mode.append(loopBtn, songBtn);
-  songRow.append(h('span', 'arr-label', 'song'), ...entries, addEntry, mode);
-  if (tune.song) songRow.append(h('span', 'fx-value', `${songLength(tune)} bars`));
-  arrangeEl.replaceChildren(sceneRow, songRow);
+  refresh(songRow, [
+    h('span', 'arr-label', 'song'), ...entries, addEntry, mode,
+    ...(tune.song ? [h('span', 'fx-value', `${songLength(tune)} bars`)] : []),
+  ]);
 }
 
 // Which song section plays at this cycle, and which bar of its scene. On the
@@ -2515,7 +2599,7 @@ function openFromLink() {
     const kept = unsaved ? `${tuneName === 'untitled' ? 'my tune' : tuneName} · ${new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}` : null;
     if (kept) {
       try {
-        saveTune(kept, { code });
+        saveTune(kept, { code, ...(held && { held }) });
       } catch {}
     }
     loadTune(src, { name: 'example', held: true });

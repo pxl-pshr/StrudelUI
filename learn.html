@@ -57,6 +57,7 @@
   .logo { width: 20px; height: 20px; flex: none; }
   .logo .br { fill: none; stroke: var(--text); stroke-width: 1.6; }
   .logo .on { fill: var(--accent); }
+  [hidden] { display: none !important; }
   h1 span { color: var(--dim); font-weight: 400; }
   .push { margin-left: auto; }
   .docs { color: var(--dim); font-size: 12px; margin-top: 18px; }
@@ -132,7 +133,8 @@
   @media (max-width: 760px) {
     .to-top { right: 16px; bottom: 16px; width: 44px; height: 44px; }
     .page { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 16px 60px; }
-    header { padding: 12px 16px; }
+    header { padding: 12px 16px; gap: 14px; white-space: nowrap; }
+    h1 span, header .gh { display: none; } /* one line; the app has the GitHub link too */
     nav { position: static; }
     nav ol { display: flex; flex-wrap: wrap; gap: 4px 14px; }
     .g-row { grid-template-columns: 52px 1fr; }

@@ -99,6 +99,7 @@ export function openPicker({ anchor, current, note, onPick, onStatus, onImport, 
           del.setAttribute('aria-label', `remove ${item.name} from your samples`);
           del.addEventListener('click', async (e) => {
             e.stopPropagation();
+            if (e.detail > 1) return; // a double click: the list moved up, this is the next sound's ×
             try {
               const rec = await removeUserSound(item.name);
               items.splice(items.indexOf(item), 1);

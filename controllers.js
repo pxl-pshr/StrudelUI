@@ -267,9 +267,11 @@ function attach() {
 
 const inputNames = () => (midi ? [...midi.inputs.values()].filter((i) => i.state !== 'disconnected').map((i) => i.name) : []);
 
-// requestMIDIAccess (may show the browser's permission prompt)
-async function connect() {
-  if (midi) return midi;
+// requestMIDIAccess (may show the browser's permission prompt: one at a time, or
+// every press would be heard twice)
+let connecting = null;
+const connect = () => midi ?? (connecting ??= request().finally(() => (connecting = null)));
+async function request() {
   if (!navigator.requestMIDIAccess) {
     midiError = 'this browser has no Web MIDI (use Chrome or Edge) · keys still work';
     return null;
@@ -376,6 +378,8 @@ export function initControllers({ button, onStatus }) {
   mapBtn.addEventListener('click', () => (learning ? stopLearning() : openPanel()));
   for (const type of ['pointerdown', 'mousedown', 'click']) document.addEventListener(type, pick, true);
   window.addEventListener('keydown', onKey);
+  // mapped in another tab: use those too, rather than write over them
+  window.addEventListener('storage', (e) => e.key === STORE && (mappings = load()));
   // MIDI access granted on an earlier visit: connect without asking
   navigator.permissions?.query({ name: 'midi' }).then((p) => p.state === 'granted' && connect(), () => {});
 }

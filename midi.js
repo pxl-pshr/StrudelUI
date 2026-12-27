@@ -33,6 +33,7 @@ export function readMidi(buffer) {
   const count = u16();
   const ppq = u16();
   if (ppq & 0x8000) throw new Error('this MIDI file times its notes in SMPTE frames, which isn\'t supported');
+  if (!ppq) throw new Error('not a MIDI file (no timing)');
   at = headerEnd;
 
   let tempo = null; // µs per quarter note, the first one set
@@ -74,7 +75,7 @@ export function readMidi(buffer) {
       }
       const ch = b & 0x0f;
       const kind = b & 0xf0;
-      const d1 = bytes[at++];
+      const d1 = bytes[at++] & 0x7f;
       const d2 = kind === 0xc0 || kind === 0xd0 ? 0 : bytes[at++];
       if (kind === 0xc0) program[ch] = d1;
       const k = ch * 128 + d1;
@@ -160,6 +161,7 @@ function mini(steps) {
 
 // A tune's code from readMidi()'s result.
 //   kit: the drum machine for drum tracks that it has (hasKit(sound) says so)
+//   (percussion without a sound of its own plays the kit's perc, else a rim)
 //   isFree(name): a name a track may take (not a Strudel or JavaScript name)
 // → { code, report: { tracks, bars, fileBars, bpm, moved, dropped, split, timeSig } }
 export function midiToTune(midi, { name = 'midi', kit = '', hasKit = () => false, isFree = () => true } = {}) {
@@ -167,9 +169,10 @@ export function midiToTune(midi, { name = 'midi', kit = '', hasKit = () => false
   const all = midi.tracks.flatMap((t) => t.notes);
   if (!all.length) throw new Error('this MIDI file has no notes');
   const barTicks = step * STEPS;
-  const start = Math.floor(Math.min(...all.map((n) => n.tick)) / barTicks) * barTicks;
+  const most = (list, f) => list.reduce((max, x) => Math.max(max, f(x)), -Infinity); // a spread overflows on a long file
+  const start = Math.floor(-most(all, (n) => -n.tick) / barTicks) * barTicks;
   const at = (tick) => Math.round((tick - start) / step);
-  const fileBars = Math.ceil((Math.max(...all.map((n) => at(n.tick))) + 1) / STEPS);
+  const fileBars = Math.ceil((most(all, (n) => at(n.tick)) + 1) / STEPS);
   const bars = Math.min(fileBars, MAX_BARS);
   const length = bars * STEPS;
   const report = { bars, fileBars, bpm: Math.round(midi.bpm), moved: 0, dropped: 0, split: [], timeSig: midi.timeSig };
@@ -195,8 +198,9 @@ export function midiToTune(midi, { name = 'midi', kit = '', hasKit = () => false
     }
   }
   for (const snd of DRUM_ORDER.filter((s) => drums.has(s))) {
-    const bank = kit && hasKit(snd) ? `.bank("${kit}")` : '';
-    tracks.push({ id: claim(DRUM_NAMES[snd]), head: `s("${snd}")${bank}`, pat: `.struct("${mini(shortest(drums.get(snd)))}")`, chain: [] });
+    const sound = snd === 'perc' && !(kit && hasKit('perc')) ? 'rim' : snd; // only some kits have a perc
+    const bank = kit && hasKit(sound) ? `.bank("${kit}")` : '';
+    tracks.push({ id: claim(DRUM_NAMES[snd]), head: `s("${sound}")${bank}`, pat: `.struct("${mini(shortest(drums.get(snd)))}")`, chain: [] });
   }
 
   // every other part: per MIDI track, channel and program
@@ -248,7 +252,7 @@ export function midiToTune(midi, { name = 'midi', kit = '', hasKit = () => false
     return [`const ${t.id} = ${t.head}`, ...chain.map((l) => `  ${l}`)].join('\n');
   });
   const code = [
-    `// ${name}`,
+    `// ${name.replace(/\s+/g, ' ')}`, // one line, whatever the file is called
     `setcpm(${report.bpm}/4)`,
     '',
     ...blocks.flatMap((b) => [b, '']),

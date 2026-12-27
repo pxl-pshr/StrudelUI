@@ -53,7 +53,7 @@ export function catalog() {
   const items = [];
   for (const [key, entry] of Object.entries(globalThis.soundMap?.get() ?? {})) {
     const type = entry?.data?.type;
-    if (key.startsWith('_') || HIDDEN.has(key) || type === 'input') continue;
+    if (!userSounds.has(key) && (key.startsWith('_') || HIDDEN.has(key) || type === 'input')) continue;
     const count = type === 'sample' && Array.isArray(entry.data.samples) ? entry.data.samples.length : 1;
     const cut = key.lastIndexOf('_');
     if (userSounds.has(key)) items.push({ key, name: key, bank: null, group: 'yours', count });
@@ -76,6 +76,15 @@ export const countOf = (name, bank) => {
   const e = entryOf(name, bank);
   return e?.data?.type === 'sample' && Array.isArray(e.data.samples) ? e.data.samples.length : 1;
 };
+
+// iPhone / iPad, run inside the tap: play as media, so the silent switch
+// doesn't mute it (Safari 17+), and resume the audio context now, since
+// Strudel's own start (on mousedown) finishes after the gesture has ended
+export function unlockAudio() {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  const ctx = globalThis.getAudioContext?.();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+}
 
 // play one hit now; silent: load only, so its first real play isn't dropped.
 // params: extra controls for the hit, e.g. { begin, end }
@@ -105,6 +114,7 @@ export async function sampleBuffer({ name, n = 0, bank }, note) {
 // ── user samples ──────────────────────────────────
 
 const AUDIO = /\.(wav|mp3|ogg|flac|aiff?|m4a|opus|webm)$/i;
+export const isAudio = (file) => (file.type.startsWith('audio/') && !/midi?$/i.test(file.type)) || AUDIO.test(file.name); // audio/midi is notes
 const slug = (s) => {
   const v = s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   return !v ? 'sample' : /^\d/.test(v) ? `s_${v}` : v;
@@ -170,7 +180,7 @@ export async function loadUserSamples() {
 function groupFiles(list /* [{ file, path }] */) {
   const groups = new Map(); // sound name -> [File]
   for (const { file, path } of list) {
-    if (!(file.type.startsWith('audio/') || AUDIO.test(file.name))) continue;
+    if (!isAudio(file)) continue;
     const parts = path.split('/');
     const stem = file.name.replace(/\.[^.]+$/, '');
     const name = slug(parts.length > 1 ? parts.at(-2) : stem.replace(/[\s_-]*\d+$/, '') || stem);
