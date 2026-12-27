@@ -1,5 +1,5 @@
-import { Y as noteToMidi, a6 as registerSound, a7 as getADSRValues, a8 as getSoundIndex, a2 as getAudioContext, a9 as getParamADSR, aa as getVibratoOscillator, ab as getPitchEnvelope, ac as onceEnded, ad as freqToMidi, ae as releaseAudioNode, T as Pattern, af as getPlayableNoteValue } from "./index-1NNF4L0p.js";
-const gm = {
+import { J as K, W as Q, X as Y, Y as __, M as z, Z as e_, $ as i_, a0 as f_, a1 as s_, a2 as l_, a3 as r_, P as n_, a4 as t_ } from "./index-BLT7Ytir.js";
+const a_ = {
   gm_piano: [
     //'gm_acoustic_piano': [
     // Acoustic Grand Piano: Piano
@@ -480,7 +480,7 @@ const gm = {
   gm_electric_bass_finger: [
     // Electric Bass (finger): Bass
     "0330_JCLive_sf2_file",
-    "0330_FluidR3_GM_sf2_fible",
+    "0330_FluidR3_GM_sf2_file",
     "0330_Aspirin_sf2_file",
     //0330_Chaos_sf2_file // same as last
     "0330_GeneralUserGS_sf2_file"
@@ -528,7 +528,7 @@ const gm = {
     "0370_Aspirin_sf2_file",
     // 0370_Chaos_sf2_file // same as last
     "0370_FluidR3_GM_sf2_file",
-    "0370_GeneralUserGS_sf2_fil e",
+    "0370_GeneralUserGS_sf2_file",
     "0370_JCLive_sf2_file"
     //0370_SBLive_sf2
     //0370_SoundBlasterOld_sf2
@@ -1803,107 +1803,106 @@ const gm = {
     "1272_Aspirin_sf2_file",
     "1272_GeneralUserGS_sf2_file",
     "1273_GeneralUserGS_sf2_file",
-    "1274_GeneralUserGS_sf2_file",
-    ""
+    "1274_GeneralUserGS_sf2_file"
   ]
 };
-let defaultSoundfontUrl = "https://felixroos.github.io/webaudiofontdata/sound", soundfontUrl = defaultSoundfontUrl;
-function setSoundfontUrl(v) {
-  soundfontUrl = v;
+let o_ = "https://felixroos.github.io/webaudiofontdata/sound", W = o_;
+function J_(p) {
+  W = p;
 }
-let loadCache = {};
-async function loadFont(name) {
-  if (loadCache[name])
-    return loadCache[name];
-  const load = async () => {
-    const url = `${soundfontUrl}/${name}.js`, preset = await fetch(url).then((v) => v.text());
-    let [_, data] = preset.split("={");
-    return eval("{" + data);
+let I = {};
+async function u_(p) {
+  if (I[p])
+    return I[p];
+  const v = async () => {
+    const d = `${W}/${p}.js`, s = await fetch(d).then((i) => i.text());
+    let [_, f] = s.split("={");
+    return new Function("return {" + f)().zones;
   };
-  return loadCache[name] = load(), loadCache[name];
+  return I[p] = v(), I[p];
 }
-async function getFontBufferSource(v, F, c) {
-  let { note: l = "c3", freq: e } = F, f;
-  if (e)
-    f = freqToMidi(e);
-  else if (typeof l == "string")
-    f = noteToMidi(l);
-  else if (typeof l == "number")
-    f = l;
+async function G_(p, v, d) {
+  let { note: s = "c3", freq: _ } = v, f;
+  if (_)
+    f = l_(_);
+  else if (typeof s == "string")
+    f = K(s);
+  else if (typeof s == "number")
+    f = s;
   else
-    throw new Error(`unexpected "note" type "${typeof l}"`);
-  const { buffer: s, zone: n } = await getFontPitch(v, f, c), t = c.createBufferSource();
-  t.buffer = s;
-  const i = n.originalPitch - 100 * n.coarseTune - n.fineTune, p = 1 * Math.pow(2, (100 * f - i) / 1200);
-  return t.playbackRate.value = p, n.loopStart > 1 && n.loopStart < n.loopEnd && (t.loop = !0, t.loopStart = n.loopStart / n.sampleRate, t.loopEnd = n.loopEnd / n.sampleRate), t;
+    throw new Error(`unexpected "note" type "${typeof s}"`);
+  const { buffer: i, zone: r } = await d_(p, f, d), t = d.createBufferSource();
+  t.buffer = i;
+  const e = r.originalPitch - 100 * r.coarseTune - r.fineTune, c = 1 * Math.pow(2, (100 * f - e) / 1200);
+  return t.playbackRate.value = c, r.loopStart > 1 && r.loopStart < r.loopEnd && (t.loop = !0, t.loopStart = r.loopStart / r.sampleRate, t.loopEnd = r.loopEnd / r.sampleRate), t;
 }
-let bufferCache = {};
-async function getFontPitch(v, F, c) {
-  const l = `${v}:::${F}`;
-  if (bufferCache[l])
-    return bufferCache[l];
-  const e = async () => {
-    const f = await loadFont(v);
+let w = {};
+async function d_(p, v, d) {
+  const s = `${p}:::${v}`;
+  if (w[s])
+    return w[s];
+  const _ = async () => {
+    const f = await u_(p);
     if (!f)
-      throw new Error(`Could not load soundfont ${v}`);
-    const s = findZone(f, F);
-    if (!s)
-      throw new Error("no soundfont zone found for preset ", v, "pitch", F);
-    const n = await getBuffer(s, c);
-    if (!n)
-      throw new Error(`no soundfont buffer found for preset ${v}, pitch: ${F}`);
-    return { buffer: n, zone: s };
+      throw new Error(`Could not load soundfont ${p}`);
+    const i = c_(f, v);
+    if (!i)
+      throw new Error("no soundfont zone found for preset ", p, "pitch", v);
+    const r = await p_(i, d);
+    if (!r)
+      throw new Error(`no soundfont buffer found for preset ${p}, pitch: ${v}`);
+    return { buffer: r, zone: i };
   };
-  return bufferCache[l] = e(), bufferCache[l];
+  return w[s] = _(), w[s];
 }
-function findZone(v, F) {
-  return v.find((c) => c.keyRangeLow <= F && c.keyRangeHigh + 1 >= F);
+function c_(p, v) {
+  return p.find((d) => d.keyRangeLow <= v && d.keyRangeHigh + 1 >= v);
 }
-async function getBuffer(v, F) {
-  if (v.sample) {
+async function p_(p, v) {
+  if (p.sample) {
     console.warn("zone.sample untested!");
-    const l = atob(v.sample);
-    v.buffer = F.createBuffer(1, l.length / 2, v.sampleRate);
-    const e = v.buffer.getChannelData(0);
-    let f, s, n;
-    for (var c = 0; c < l.length / 2; c++)
-      f = l.charCodeAt(c * 2), s = l.charCodeAt(c * 2 + 1), f < 0 && (f = 256 + f), s < 0 && (s = 256 + s), n = s * 256 + f, n >= 65536 / 2 && (n = n - 65536), e[c] = n / 65536;
-  } else if (v.file) {
-    const l = v.file.length, e = new ArrayBuffer(l), f = new Uint8Array(e), s = atob(v.file);
-    let n;
-    for (let t = 0; t < s.length; t++)
-      n = s.charCodeAt(t), f[t] = n;
-    return new Promise((t) => F.decodeAudioData(e, t));
+    const s = atob(p.sample);
+    p.buffer = v.createBuffer(1, s.length / 2, p.sampleRate);
+    const _ = p.buffer.getChannelData(0);
+    let f, i, r;
+    for (var d = 0; d < s.length / 2; d++)
+      f = s.charCodeAt(d * 2), i = s.charCodeAt(d * 2 + 1), f < 0 && (f = 256 + f), i < 0 && (i = 256 + i), r = i * 256 + f, r >= 65536 / 2 && (r = r - 65536), _[d] = r / 65536;
+  } else if (p.file) {
+    const s = p.file.length, _ = new ArrayBuffer(s), f = new Uint8Array(_), i = atob(p.file);
+    let r;
+    for (let t = 0; t < i.length; t++)
+      r = i.charCodeAt(t), f[t] = r;
+    return new Promise((t) => v.decodeAudioData(_, t));
   }
 }
-function registerSoundfonts() {
-  Object.entries(gm).forEach(([v, F]) => {
-    registerSound(
-      v,
-      async (c, l, e) => {
-        const [f, s, n, t] = getADSRValues([
-          l.attack,
-          l.decay,
-          l.sustain,
-          l.release
-        ]), { duration: i } = l, p = getSoundIndex(l.n, F.length), h = F[p], S = getAudioContext(), r = await getFontBufferSource(h, l, S);
-        r.start(c);
-        const d = S.createGain(), a = r.connect(d), u = c + i;
-        getParamADSR(a.gain, f, s, n, t, 0, 0.3, c, u, "linear");
+function E_() {
+  Object.entries(a_).forEach(([p, v]) => {
+    Q(
+      p,
+      async (d, s, _) => {
+        const [f, i, r, t] = Y([
+          s.attack,
+          s.decay,
+          s.sustain,
+          s.release
+        ]), { duration: e } = s, c = __(s.n, v.length), h = v[c], C = z(), l = await G_(h, s, C);
+        l.start(d);
+        const G = C.createGain(), a = l.connect(G), u = d + e;
+        e_(a.gain, f, i, r, t, 0, 0.3, d, u, "linear");
         let o = u + t + 0.01;
-        const g = getVibratoOscillator(r.detune, l, c);
-        getPitchEnvelope(r.detune, l, c, u), r.stop(o);
-        const R = (U) => {
+        const S = i_(l.detune, s, d);
+        f_(l.detune, s, d, u), l.stop(o);
+        const R = (g) => {
         };
-        return onceEnded(r, () => {
-          releaseAudioNode(r), g?.stop(), e();
-        }), { node: a, stop: R, nodes: { source: [r], ...g?.nodes } };
+        return s_(l, () => {
+          r_(l), S?.stop(), _();
+        }), { node: a, stop: R, nodes: { source: [l], ...S?.nodes } };
       },
-      { type: "soundfont", prebake: !0, fonts: F }
+      { type: "soundfont", prebake: !0, fonts: v }
     );
   });
 }
-const instruments = [
+const h_ = [
   // Acoustic Grand Piano: Piano
   "0000_JCLive_sf2_file",
   "0000_Aspirin_sf2_file",
@@ -3559,7 +3558,7 @@ const instruments = [
   "1272_GeneralUserGS_sf2_file",
   "1273_GeneralUserGS_sf2_file",
   "1274_GeneralUserGS_sf2_file"
-], drums = [
+], C_ = [
   ////'35_0_SBLive_sf2'
   "35_0_Chaos_sf2_file",
   "35_12_JCLive_sf2_file",
@@ -3796,255 +3795,255 @@ const instruments = [
   "81_16_JCLive_sf2_file",
   "81_18_JCLive_sf2_file",
   "81_4_Chaos_sf2_file"
-], instrumentNames = [];
-instrumentNames[0] = "Acoustic Grand Piano: Piano";
-instrumentNames[1] = "Bright Acoustic Piano: Piano";
-instrumentNames[2] = "Electric Grand Piano: Piano";
-instrumentNames[3] = "Honky-tonk Piano: Piano";
-instrumentNames[4] = "Electric Piano 1: Piano";
-instrumentNames[5] = "Electric Piano 2: Piano";
-instrumentNames[6] = "Harpsichord: Piano";
-instrumentNames[7] = "Clavinet: Piano";
-instrumentNames[8] = "Celesta: Chromatic Percussion";
-instrumentNames[9] = "Glockenspiel: Chromatic Percussion";
-instrumentNames[10] = "Music Box: Chromatic Percussion";
-instrumentNames[11] = "Vibraphone: Chromatic Percussion";
-instrumentNames[12] = "Marimba: Chromatic Percussion";
-instrumentNames[13] = "Xylophone: Chromatic Percussion";
-instrumentNames[14] = "Tubular Bells: Chromatic Percussion";
-instrumentNames[15] = "Dulcimer: Chromatic Percussion";
-instrumentNames[16] = "Drawbar Organ: Organ";
-instrumentNames[17] = "Percussive Organ: Organ";
-instrumentNames[18] = "Rock Organ: Organ";
-instrumentNames[19] = "Church Organ: Organ";
-instrumentNames[20] = "Reed Organ: Organ";
-instrumentNames[21] = "Accordion: Organ";
-instrumentNames[22] = "Harmonica: Organ";
-instrumentNames[23] = "Tango Accordion: Organ";
-instrumentNames[24] = "Acoustic Guitar (nylon): Guitar";
-instrumentNames[25] = "Acoustic Guitar (steel): Guitar";
-instrumentNames[26] = "Electric Guitar (jazz): Guitar";
-instrumentNames[27] = "Electric Guitar (clean): Guitar";
-instrumentNames[28] = "Electric Guitar (muted): Guitar";
-instrumentNames[29] = "Overdriven Guitar: Guitar";
-instrumentNames[30] = "Distortion Guitar: Guitar";
-instrumentNames[31] = "Guitar Harmonics: Guitar";
-instrumentNames[32] = "Acoustic Bass: Bass";
-instrumentNames[33] = "Electric Bass (finger): Bass";
-instrumentNames[34] = "Electric Bass (pick): Bass";
-instrumentNames[35] = "Fretless Bass: Bass";
-instrumentNames[36] = "Slap Bass 1: Bass";
-instrumentNames[37] = "Slap Bass 2: Bass";
-instrumentNames[38] = "Synth Bass 1: Bass";
-instrumentNames[39] = "Synth Bass 2: Bass";
-instrumentNames[40] = "Violin: Strings";
-instrumentNames[41] = "Viola: Strings";
-instrumentNames[42] = "Cello: Strings";
-instrumentNames[43] = "Contrabass: Strings";
-instrumentNames[44] = "Tremolo Strings: Strings";
-instrumentNames[45] = "Pizzicato Strings: Strings";
-instrumentNames[46] = "Orchestral Harp: Strings";
-instrumentNames[47] = "Timpani: Strings";
-instrumentNames[48] = "String Ensemble 1: Ensemble";
-instrumentNames[49] = "String Ensemble 2: Ensemble";
-instrumentNames[50] = "Synth Strings 1: Ensemble";
-instrumentNames[51] = "Synth Strings 2: Ensemble";
-instrumentNames[52] = "Choir Aahs: Ensemble";
-instrumentNames[53] = "Voice Oohs: Ensemble";
-instrumentNames[54] = "Synth Choir: Ensemble";
-instrumentNames[55] = "Orchestra Hit: Ensemble";
-instrumentNames[56] = "Trumpet: Brass";
-instrumentNames[57] = "Trombone: Brass";
-instrumentNames[58] = "Tuba: Brass";
-instrumentNames[59] = "Muted Trumpet: Brass";
-instrumentNames[60] = "French Horn: Brass";
-instrumentNames[61] = "Brass Section: Brass";
-instrumentNames[62] = "Synth Brass 1: Brass";
-instrumentNames[63] = "Synth Brass 2: Brass";
-instrumentNames[64] = "Soprano Sax: Reed";
-instrumentNames[65] = "Alto Sax: Reed";
-instrumentNames[66] = "Tenor Sax: Reed";
-instrumentNames[67] = "Baritone Sax: Reed";
-instrumentNames[68] = "Oboe: Reed";
-instrumentNames[69] = "English Horn: Reed";
-instrumentNames[70] = "Bassoon: Reed";
-instrumentNames[71] = "Clarinet: Reed";
-instrumentNames[72] = "Piccolo: Pipe";
-instrumentNames[73] = "Flute: Pipe";
-instrumentNames[74] = "Recorder: Pipe";
-instrumentNames[75] = "Pan Flute: Pipe";
-instrumentNames[76] = "Blown bottle: Pipe";
-instrumentNames[77] = "Shakuhachi: Pipe";
-instrumentNames[78] = "Whistle: Pipe";
-instrumentNames[79] = "Ocarina: Pipe";
-instrumentNames[80] = "Lead 1 (square): Synth Lead";
-instrumentNames[81] = "Lead 2 (sawtooth): Synth Lead";
-instrumentNames[82] = "Lead 3 (calliope): Synth Lead";
-instrumentNames[83] = "Lead 4 (chiff): Synth Lead";
-instrumentNames[84] = "Lead 5 (charang): Synth Lead";
-instrumentNames[85] = "Lead 6 (voice): Synth Lead";
-instrumentNames[86] = "Lead 7 (fifths): Synth Lead";
-instrumentNames[87] = "Lead 8 (bass + lead): Synth Lead";
-instrumentNames[88] = "Pad 1 (new age): Synth Pad";
-instrumentNames[89] = "Pad 2 (warm): Synth Pad";
-instrumentNames[90] = "Pad 3 (polysynth): Synth Pad";
-instrumentNames[91] = "Pad 4 (choir): Synth Pad";
-instrumentNames[92] = "Pad 5 (bowed): Synth Pad";
-instrumentNames[93] = "Pad 6 (metallic): Synth Pad";
-instrumentNames[94] = "Pad 7 (halo): Synth Pad";
-instrumentNames[95] = "Pad 8 (sweep): Synth Pad";
-instrumentNames[96] = "FX 1 (rain): Synth Effects";
-instrumentNames[97] = "FX 2 (soundtrack): Synth Effects";
-instrumentNames[98] = "FX 3 (crystal): Synth Effects";
-instrumentNames[99] = "FX 4 (atmosphere): Synth Effects";
-instrumentNames[100] = "FX 5 (brightness): Synth Effects";
-instrumentNames[101] = "FX 6 (goblins): Synth Effects";
-instrumentNames[102] = "FX 7 (echoes): Synth Effects";
-instrumentNames[103] = "FX 8 (sci-fi): Synth Effects";
-instrumentNames[104] = "Sitar: Ethnic";
-instrumentNames[105] = "Banjo: Ethnic";
-instrumentNames[106] = "Shamisen: Ethnic";
-instrumentNames[107] = "Koto: Ethnic";
-instrumentNames[108] = "Kalimba: Ethnic";
-instrumentNames[109] = "Bagpipe: Ethnic";
-instrumentNames[110] = "Fiddle: Ethnic";
-instrumentNames[111] = "Shanai: Ethnic";
-instrumentNames[112] = "Tinkle Bell: Percussive";
-instrumentNames[113] = "Agogo: Percussive";
-instrumentNames[114] = "Steel Drums: Percussive";
-instrumentNames[115] = "Woodblock: Percussive";
-instrumentNames[116] = "Taiko Drum: Percussive";
-instrumentNames[117] = "Melodic Tom: Percussive";
-instrumentNames[118] = "Synth Drum: Percussive";
-instrumentNames[119] = "Reverse Cymbal: Percussive";
-instrumentNames[120] = "Guitar Fret Noise: Sound effects";
-instrumentNames[121] = "Breath Noise: Sound effects";
-instrumentNames[122] = "Seashore: Sound effects";
-instrumentNames[123] = "Bird Tweet: Sound effects";
-instrumentNames[124] = "Telephone Ring: Sound effects";
-instrumentNames[125] = "Helicopter: Sound effects";
-instrumentNames[126] = "Applause: Sound effects";
-instrumentNames[127] = "Gunshot: Sound effects";
-const list = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+], n = [];
+n[0] = "Acoustic Grand Piano: Piano";
+n[1] = "Bright Acoustic Piano: Piano";
+n[2] = "Electric Grand Piano: Piano";
+n[3] = "Honky-tonk Piano: Piano";
+n[4] = "Electric Piano 1: Piano";
+n[5] = "Electric Piano 2: Piano";
+n[6] = "Harpsichord: Piano";
+n[7] = "Clavinet: Piano";
+n[8] = "Celesta: Chromatic Percussion";
+n[9] = "Glockenspiel: Chromatic Percussion";
+n[10] = "Music Box: Chromatic Percussion";
+n[11] = "Vibraphone: Chromatic Percussion";
+n[12] = "Marimba: Chromatic Percussion";
+n[13] = "Xylophone: Chromatic Percussion";
+n[14] = "Tubular Bells: Chromatic Percussion";
+n[15] = "Dulcimer: Chromatic Percussion";
+n[16] = "Drawbar Organ: Organ";
+n[17] = "Percussive Organ: Organ";
+n[18] = "Rock Organ: Organ";
+n[19] = "Church Organ: Organ";
+n[20] = "Reed Organ: Organ";
+n[21] = "Accordion: Organ";
+n[22] = "Harmonica: Organ";
+n[23] = "Tango Accordion: Organ";
+n[24] = "Acoustic Guitar (nylon): Guitar";
+n[25] = "Acoustic Guitar (steel): Guitar";
+n[26] = "Electric Guitar (jazz): Guitar";
+n[27] = "Electric Guitar (clean): Guitar";
+n[28] = "Electric Guitar (muted): Guitar";
+n[29] = "Overdriven Guitar: Guitar";
+n[30] = "Distortion Guitar: Guitar";
+n[31] = "Guitar Harmonics: Guitar";
+n[32] = "Acoustic Bass: Bass";
+n[33] = "Electric Bass (finger): Bass";
+n[34] = "Electric Bass (pick): Bass";
+n[35] = "Fretless Bass: Bass";
+n[36] = "Slap Bass 1: Bass";
+n[37] = "Slap Bass 2: Bass";
+n[38] = "Synth Bass 1: Bass";
+n[39] = "Synth Bass 2: Bass";
+n[40] = "Violin: Strings";
+n[41] = "Viola: Strings";
+n[42] = "Cello: Strings";
+n[43] = "Contrabass: Strings";
+n[44] = "Tremolo Strings: Strings";
+n[45] = "Pizzicato Strings: Strings";
+n[46] = "Orchestral Harp: Strings";
+n[47] = "Timpani: Strings";
+n[48] = "String Ensemble 1: Ensemble";
+n[49] = "String Ensemble 2: Ensemble";
+n[50] = "Synth Strings 1: Ensemble";
+n[51] = "Synth Strings 2: Ensemble";
+n[52] = "Choir Aahs: Ensemble";
+n[53] = "Voice Oohs: Ensemble";
+n[54] = "Synth Choir: Ensemble";
+n[55] = "Orchestra Hit: Ensemble";
+n[56] = "Trumpet: Brass";
+n[57] = "Trombone: Brass";
+n[58] = "Tuba: Brass";
+n[59] = "Muted Trumpet: Brass";
+n[60] = "French Horn: Brass";
+n[61] = "Brass Section: Brass";
+n[62] = "Synth Brass 1: Brass";
+n[63] = "Synth Brass 2: Brass";
+n[64] = "Soprano Sax: Reed";
+n[65] = "Alto Sax: Reed";
+n[66] = "Tenor Sax: Reed";
+n[67] = "Baritone Sax: Reed";
+n[68] = "Oboe: Reed";
+n[69] = "English Horn: Reed";
+n[70] = "Bassoon: Reed";
+n[71] = "Clarinet: Reed";
+n[72] = "Piccolo: Pipe";
+n[73] = "Flute: Pipe";
+n[74] = "Recorder: Pipe";
+n[75] = "Pan Flute: Pipe";
+n[76] = "Blown bottle: Pipe";
+n[77] = "Shakuhachi: Pipe";
+n[78] = "Whistle: Pipe";
+n[79] = "Ocarina: Pipe";
+n[80] = "Lead 1 (square): Synth Lead";
+n[81] = "Lead 2 (sawtooth): Synth Lead";
+n[82] = "Lead 3 (calliope): Synth Lead";
+n[83] = "Lead 4 (chiff): Synth Lead";
+n[84] = "Lead 5 (charang): Synth Lead";
+n[85] = "Lead 6 (voice): Synth Lead";
+n[86] = "Lead 7 (fifths): Synth Lead";
+n[87] = "Lead 8 (bass + lead): Synth Lead";
+n[88] = "Pad 1 (new age): Synth Pad";
+n[89] = "Pad 2 (warm): Synth Pad";
+n[90] = "Pad 3 (polysynth): Synth Pad";
+n[91] = "Pad 4 (choir): Synth Pad";
+n[92] = "Pad 5 (bowed): Synth Pad";
+n[93] = "Pad 6 (metallic): Synth Pad";
+n[94] = "Pad 7 (halo): Synth Pad";
+n[95] = "Pad 8 (sweep): Synth Pad";
+n[96] = "FX 1 (rain): Synth Effects";
+n[97] = "FX 2 (soundtrack): Synth Effects";
+n[98] = "FX 3 (crystal): Synth Effects";
+n[99] = "FX 4 (atmosphere): Synth Effects";
+n[100] = "FX 5 (brightness): Synth Effects";
+n[101] = "FX 6 (goblins): Synth Effects";
+n[102] = "FX 7 (echoes): Synth Effects";
+n[103] = "FX 8 (sci-fi): Synth Effects";
+n[104] = "Sitar: Ethnic";
+n[105] = "Banjo: Ethnic";
+n[106] = "Shamisen: Ethnic";
+n[107] = "Koto: Ethnic";
+n[108] = "Kalimba: Ethnic";
+n[109] = "Bagpipe: Ethnic";
+n[110] = "Fiddle: Ethnic";
+n[111] = "Shanai: Ethnic";
+n[112] = "Tinkle Bell: Percussive";
+n[113] = "Agogo: Percussive";
+n[114] = "Steel Drums: Percussive";
+n[115] = "Woodblock: Percussive";
+n[116] = "Taiko Drum: Percussive";
+n[117] = "Melodic Tom: Percussive";
+n[118] = "Synth Drum: Percussive";
+n[119] = "Reverse Cymbal: Percussive";
+n[120] = "Guitar Fret Noise: Sound effects";
+n[121] = "Breath Noise: Sound effects";
+n[122] = "Seashore: Sound effects";
+n[123] = "Bird Tweet: Sound effects";
+n[124] = "Telephone Ring: Sound effects";
+n[125] = "Helicopter: Sound effects";
+n[126] = "Applause: Sound effects";
+n[127] = "Gunshot: Sound effects";
+const b_ = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  drums,
-  instrumentNames,
-  instruments
+  drums: C_,
+  instrumentNames: n,
+  instruments: h_
 }, Symbol.toStringTag, { value: "Module" }));
-var SoundFont2 = { exports: {} }, hasRequiredSoundFont2;
-function requireSoundFont2() {
-  return hasRequiredSoundFont2 || (hasRequiredSoundFont2 = 1, function(v, F) {
-    (function(c, l) {
-      v.exports = l();
+var V = { exports: {} }, j;
+function S_() {
+  return j || (j = 1, function(p, v) {
+    (function(d, s) {
+      p.exports = s();
     })(window, function() {
-      return function(c) {
-        var l = {};
-        function e(f) {
-          if (l[f]) return l[f].exports;
-          var s = l[f] = { i: f, l: !1, exports: {} };
-          return c[f].call(s.exports, s, s.exports, e), s.l = !0, s.exports;
+      return function(d) {
+        var s = {};
+        function _(f) {
+          if (s[f]) return s[f].exports;
+          var i = s[f] = { i: f, l: !1, exports: {} };
+          return d[f].call(i.exports, i, i.exports, _), i.l = !0, i.exports;
         }
-        return e.m = c, e.c = l, e.d = function(f, s, n) {
-          e.o(f, s) || Object.defineProperty(f, s, { enumerable: !0, get: n });
-        }, e.r = function(f) {
+        return _.m = d, _.c = s, _.d = function(f, i, r) {
+          _.o(f, i) || Object.defineProperty(f, i, { enumerable: !0, get: r });
+        }, _.r = function(f) {
           typeof Symbol < "u" && Symbol.toStringTag && Object.defineProperty(f, Symbol.toStringTag, { value: "Module" }), Object.defineProperty(f, "__esModule", { value: !0 });
-        }, e.t = function(f, s) {
-          if (1 & s && (f = e(f)), 8 & s || 4 & s && typeof f == "object" && f && f.__esModule) return f;
-          var n = /* @__PURE__ */ Object.create(null);
-          if (e.r(n), Object.defineProperty(n, "default", { enumerable: !0, value: f }), 2 & s && typeof f != "string") for (var t in f) e.d(n, t, function(i) {
-            return f[i];
+        }, _.t = function(f, i) {
+          if (1 & i && (f = _(f)), 8 & i || 4 & i && typeof f == "object" && f && f.__esModule) return f;
+          var r = /* @__PURE__ */ Object.create(null);
+          if (_.r(r), Object.defineProperty(r, "default", { enumerable: !0, value: f }), 2 & i && typeof f != "string") for (var t in f) _.d(r, t, function(e) {
+            return f[e];
           }.bind(null, t));
-          return n;
-        }, e.n = function(f) {
-          var s = f && f.__esModule ? function() {
+          return r;
+        }, _.n = function(f) {
+          var i = f && f.__esModule ? function() {
             return f.default;
           } : function() {
             return f;
           };
-          return e.d(s, "a", s), s;
-        }, e.o = function(f, s) {
-          return Object.prototype.hasOwnProperty.call(f, s);
-        }, e.p = "", e(e.s = "./src/index.ts");
+          return _.d(i, "a", i), i;
+        }, _.o = function(f, i) {
+          return Object.prototype.hasOwnProperty.call(f, i);
+        }, _.p = "", _(_.s = "./src/index.ts");
       }({ "./src/chunk.ts": (
         /*!**********************!*\
           !*** ./src/chunk.ts ***!
           \**********************/
         /*! exports provided: SF2Chunk */
-        function(c, l, e) {
-          e.r(l), e.d(l, "SF2Chunk", function() {
-            return r;
+        function(d, s, _) {
+          _.r(s), _.d(s, "SF2Chunk", function() {
+            return l;
           });
-          var f = e(
+          var f = _(
             /*! ./riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ./constants */
             "./src/constants.ts"
-          ), n = e(
+          ), r = _(
             /*! ./chunks */
             "./src/chunks/index.ts"
           );
-          function t(d) {
+          function t(G) {
             return (t = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(a) {
               return typeof a;
             } : function(a) {
               return a && typeof Symbol == "function" && a.constructor === Symbol && a !== Symbol.prototype ? "symbol" : typeof a;
-            })(d);
+            })(G);
           }
-          function i(d, a) {
+          function e(G, a) {
             for (var u = 0; u < a.length; u++) {
               var o = a[u];
-              o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(d, o.key, o);
+              o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(G, o.key, o);
             }
           }
-          function p(d) {
-            return (p = Object.setPrototypeOf ? Object.getPrototypeOf : function(a) {
+          function c(G) {
+            return (c = Object.setPrototypeOf ? Object.getPrototypeOf : function(a) {
               return a.__proto__ || Object.getPrototypeOf(a);
-            })(d);
+            })(G);
           }
-          function h(d, a) {
+          function h(G, a) {
             return (h = Object.setPrototypeOf || function(u, o) {
               return u.__proto__ = o, u;
-            })(d, a);
+            })(G, a);
           }
-          function S(d) {
-            if (d === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-            return d;
+          function C(G) {
+            if (G === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+            return G;
           }
-          var r = function(d) {
-            function a(g) {
-              var R, U, L, A, b, y;
-              return function(M, k) {
-                if (!(M instanceof k)) throw new TypeError("Cannot call a class as a function");
-              }(this, a), U = this, R = !(L = p(a).call(this, g.id, g.length, g.buffer, g.subChunks)) || t(L) !== "object" && typeof L != "function" ? S(U) : L, A = S(S(R)), y = void 0, (b = "subChunks") in A ? Object.defineProperty(A, b, { value: y, enumerable: !0, configurable: !0, writable: !0 }) : A[b] = y, R.subChunks = g.subChunks.map(function(M) {
-                return new a(M);
+          var l = function(G) {
+            function a(S) {
+              var R, g, F, U, m, A;
+              return function(L, y) {
+                if (!(L instanceof y)) throw new TypeError("Cannot call a class as a function");
+              }(this, a), g = this, R = !(F = c(a).call(this, S.id, S.length, S.buffer, S.subChunks)) || t(F) !== "object" && typeof F != "function" ? C(g) : F, U = C(C(R)), A = void 0, (m = "subChunks") in U ? Object.defineProperty(U, m, { value: A, enumerable: !0, configurable: !0, writable: !0 }) : U[m] = A, R.subChunks = S.subChunks.map(function(L) {
+                return new a(L);
               }), R;
             }
             var u, o;
-            return function(g, R) {
+            return function(S, R) {
               if (typeof R != "function" && R !== null) throw new TypeError("Super expression must either be null or a function");
-              g.prototype = Object.create(R && R.prototype, { constructor: { value: g, writable: !0, configurable: !0 } }), R && h(g, R);
+              S.prototype = Object.create(R && R.prototype, { constructor: { value: S, writable: !0, configurable: !0 } }), R && h(S, R);
             }(a, f.RIFFChunk), u = a, (o = [{ key: "getMetaData", value: function() {
               if (this.id !== "LIST") throw new f.ParseError("Unexpected chunk ID", "'LIST'", "'".concat(this.id, "'"));
-              var g = this.subChunks.reduce(function(R, U) {
-                if (U.id === "ifil" || U.id === "iver") {
-                  if (U.length !== s.SF_VERSION_LENGTH) throw new f.ParseError("Invalid size for the '".concat(U.id, "' sub-chunk"));
-                  R[U.id] = "".concat(U.getInt16(), ".").concat(U.getInt16(2));
-                } else R[U.id] = U.getString();
+              var S = this.subChunks.reduce(function(R, g) {
+                if (g.id === "ifil" || g.id === "iver") {
+                  if (g.length !== i.SF_VERSION_LENGTH) throw new f.ParseError("Invalid size for the '".concat(g.id, "' sub-chunk"));
+                  R[g.id] = "".concat(g.getInt16(), ".").concat(g.getInt16(2));
+                } else R[g.id] = g.getString();
                 return R;
               }, {});
-              if (!g.ifil) throw new f.ParseError("Missing required 'ifil' sub-chunk");
-              if (!g.INAM) throw new f.ParseError("Missing required 'INAM' sub-chunk");
-              return { version: g.ifil, soundEngine: g.isng || "EMU8000", name: g.INAM, rom: g.irom, romVersion: g.iver, creationDate: g.ICRD, author: g.IENG, product: g.IPRD, copyright: g.ICOP, comments: g.ICMT, createdBy: g.ISFT };
+              if (!S.ifil) throw new f.ParseError("Missing required 'ifil' sub-chunk");
+              if (!S.INAM) throw new f.ParseError("Missing required 'INAM' sub-chunk");
+              return { version: S.ifil, soundEngine: S.isng || "EMU8000", name: S.INAM, rom: S.irom, romVersion: S.iver, creationDate: S.ICRD, author: S.IENG, product: S.IPRD, copyright: S.ICOP, comments: S.ICMT, createdBy: S.ISFT };
             } }, { key: "getSampleData", value: function() {
               if (this.id !== "LIST") throw new f.ParseError("Unexpected chunk ID", "'LIST'", "'".concat(this.id, "'"));
-              var g = this.subChunks[0];
-              if (g.id !== "smpl") throw new f.ParseError("Invalid chunk signature", "'smpl'", "'".concat(g.id, "'"));
-              return g.buffer;
+              var S = this.subChunks[0];
+              if (S.id !== "smpl") throw new f.ParseError("Invalid chunk signature", "'smpl'", "'".concat(S.id, "'"));
+              return S.buffer;
             } }, { key: "getPresetData", value: function() {
               if (this.id !== "LIST") throw new f.ParseError("Unexpected chunk ID", "'LIST'", "'".concat(this.id, "'"));
-              return { presetHeaders: Object(n.getPresetHeaders)(this.subChunks[0]), presetZones: Object(n.getZones)(this.subChunks[1], "pbag"), presetModulators: Object(n.getModulators)(this.subChunks[2], "pmod"), presetGenerators: Object(n.getGenerators)(this.subChunks[3], "pgen"), instrumentHeaders: Object(n.getInstrumentHeaders)(this.subChunks[4]), instrumentZones: Object(n.getZones)(this.subChunks[5], "ibag"), instrumentModulators: Object(n.getModulators)(this.subChunks[6], "imod"), instrumentGenerators: Object(n.getGenerators)(this.subChunks[7], "igen"), sampleHeaders: Object(n.getSampleHeaders)(this.subChunks[8]) };
-            } }]) && i(u.prototype, o), a;
+              return { presetHeaders: Object(r.getPresetHeaders)(this.subChunks[0]), presetZones: Object(r.getZones)(this.subChunks[1], "pbag"), presetModulators: Object(r.getModulators)(this.subChunks[2], "pmod"), presetGenerators: Object(r.getGenerators)(this.subChunks[3], "pgen"), instrumentHeaders: Object(r.getInstrumentHeaders)(this.subChunks[4]), instrumentZones: Object(r.getZones)(this.subChunks[5], "ibag"), instrumentModulators: Object(r.getModulators)(this.subChunks[6], "imod"), instrumentGenerators: Object(r.getGenerators)(this.subChunks[7], "igen"), sampleHeaders: Object(r.getSampleHeaders)(this.subChunks[8]) };
+            } }]) && e(u.prototype, o), a;
           }();
         }
       ), "./src/chunks/generators.ts": (
@@ -4052,25 +4051,25 @@ function requireSoundFont2() {
           !*** ./src/chunks/generators.ts ***!
           \**********************************/
         /*! exports provided: getGenerators */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getGenerators", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "getGenerators", function() {
             return h;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/types */
             "./src/types/index.ts"
-          ), n = e(
+          ), r = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), t = [s.GeneratorType.StartAddrsOffset, s.GeneratorType.EndAddrsOffset, s.GeneratorType.StartLoopAddrsOffset, s.GeneratorType.EndLoopAddrsOffset, s.GeneratorType.StartAddrsCoarseOffset, s.GeneratorType.EndAddrsCoarseOffset, s.GeneratorType.StartLoopAddrsCoarseOffset, s.GeneratorType.KeyNum, s.GeneratorType.Velocity, s.GeneratorType.EndLoopAddrsCoarseOffset, s.GeneratorType.SampleModes, s.GeneratorType.ExclusiveClass, s.GeneratorType.OverridingRootKey], i = [s.GeneratorType.Unused1, s.GeneratorType.Unused2, s.GeneratorType.Unused3, s.GeneratorType.Unused4, s.GeneratorType.Reserved1, s.GeneratorType.Reserved2, s.GeneratorType.Reserved3], p = [s.GeneratorType.KeyRange, s.GeneratorType.VelRange], h = function(S, r) {
-            if (S.id !== r) throw new f.ParseError("Unexpected chunk ID", "'".concat(r, "'"), "'".concat(S.id, "'"));
-            if (S.length % n.SF_GENERATOR_SIZE) throw new f.ParseError("Invalid size for the '".concat(r, "' sub-chunk"));
-            return S.iterate(function(d) {
-              var a = d.getInt16();
-              return s.GeneratorType[a] ? r === "pgen" && t.includes(a) || r === "igen" && i.includes(a) ? null : p.includes(a) ? { id: a, range: { lo: d.getByte(), hi: d.getByte() } } : { id: a, value: d.getInt16BE() } : null;
+          ), t = [i.GeneratorType.StartAddrsOffset, i.GeneratorType.EndAddrsOffset, i.GeneratorType.StartLoopAddrsOffset, i.GeneratorType.EndLoopAddrsOffset, i.GeneratorType.StartAddrsCoarseOffset, i.GeneratorType.EndAddrsCoarseOffset, i.GeneratorType.StartLoopAddrsCoarseOffset, i.GeneratorType.KeyNum, i.GeneratorType.Velocity, i.GeneratorType.EndLoopAddrsCoarseOffset, i.GeneratorType.SampleModes, i.GeneratorType.ExclusiveClass, i.GeneratorType.OverridingRootKey], e = [i.GeneratorType.Unused1, i.GeneratorType.Unused2, i.GeneratorType.Unused3, i.GeneratorType.Unused4, i.GeneratorType.Reserved1, i.GeneratorType.Reserved2, i.GeneratorType.Reserved3], c = [i.GeneratorType.KeyRange, i.GeneratorType.VelRange], h = function(C, l) {
+            if (C.id !== l) throw new f.ParseError("Unexpected chunk ID", "'".concat(l, "'"), "'".concat(C.id, "'"));
+            if (C.length % r.SF_GENERATOR_SIZE) throw new f.ParseError("Invalid size for the '".concat(l, "' sub-chunk"));
+            return C.iterate(function(G) {
+              var a = G.getInt16();
+              return i.GeneratorType[a] ? l === "pgen" && t.includes(a) || l === "igen" && e.includes(a) ? null : c.includes(a) ? { id: a, range: { lo: G.getByte(), hi: G.getByte() } } : { id: a, value: G.getInt16BE() } : null;
             });
           };
         }
@@ -4079,51 +4078,51 @@ function requireSoundFont2() {
           !*** ./src/chunks/index.ts ***!
           \*****************************/
         /*! exports provided: getGenerators, getModulators, getZones, getItemsInZone, getInstrumentHeaders, getPresetHeaders, getSampleHeaders */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./instruments */
             "./src/chunks/instruments/index.ts"
           );
-          e.d(l, "getInstrumentHeaders", function() {
+          _.d(s, "getInstrumentHeaders", function() {
             return f.getInstrumentHeaders;
           });
-          var s = e(
+          var i = _(
             /*! ./presets */
             "./src/chunks/presets/index.ts"
           );
-          e.d(l, "getPresetHeaders", function() {
-            return s.getPresetHeaders;
+          _.d(s, "getPresetHeaders", function() {
+            return i.getPresetHeaders;
           });
-          var n = e(
+          var r = _(
             /*! ./samples */
             "./src/chunks/samples/index.ts"
           );
-          e.d(l, "getSampleHeaders", function() {
-            return n.getSampleHeaders;
+          _.d(s, "getSampleHeaders", function() {
+            return r.getSampleHeaders;
           });
-          var t = e(
+          var t = _(
             /*! ./generators */
             "./src/chunks/generators.ts"
           );
-          e.d(l, "getGenerators", function() {
+          _.d(s, "getGenerators", function() {
             return t.getGenerators;
           });
-          var i = e(
+          var e = _(
             /*! ./modulators */
             "./src/chunks/modulators.ts"
           );
-          e.d(l, "getModulators", function() {
-            return i.getModulators;
+          _.d(s, "getModulators", function() {
+            return e.getModulators;
           });
-          var p = e(
+          var c = _(
             /*! ./zones */
             "./src/chunks/zones.ts"
           );
-          e.d(l, "getZones", function() {
-            return p.getZones;
-          }), e.d(l, "getItemsInZone", function() {
-            return p.getItemsInZone;
+          _.d(s, "getZones", function() {
+            return c.getZones;
+          }), _.d(s, "getItemsInZone", function() {
+            return c.getItemsInZone;
           });
         }
       ), "./src/chunks/instruments/headers.ts": (
@@ -4131,21 +4130,21 @@ function requireSoundFont2() {
           !*** ./src/chunks/instruments/headers.ts ***!
           \*******************************************/
         /*! exports provided: getInstrumentHeaders */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getInstrumentHeaders", function() {
-            return n;
+        function(d, s, _) {
+          _.r(s), _.d(s, "getInstrumentHeaders", function() {
+            return r;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), n = function(t) {
+          ), r = function(t) {
             if (t.id !== "inst") throw new f.ParseError("Unexpected chunk ID", "'inst'", "'".concat(t.id, "'"));
-            if (t.length % s.SF_INSTRUMENT_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'inst' sub-chunk");
-            return t.iterate(function(i) {
-              return { name: i.getString(), bagIndex: i.getInt16() };
+            if (t.length % i.SF_INSTRUMENT_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'inst' sub-chunk");
+            return t.iterate(function(e) {
+              return { name: e.getString(), bagIndex: e.getInt16() };
             });
           };
         }
@@ -4154,13 +4153,13 @@ function requireSoundFont2() {
           !*** ./src/chunks/instruments/index.ts ***!
           \*****************************************/
         /*! exports provided: getInstrumentHeaders */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./headers */
             "./src/chunks/instruments/headers.ts"
           );
-          e.d(l, "getInstrumentHeaders", function() {
+          _.d(s, "getInstrumentHeaders", function() {
             return f.getInstrumentHeaders;
           });
         }
@@ -4169,23 +4168,23 @@ function requireSoundFont2() {
           !*** ./src/chunks/modulators.ts ***!
           \**********************************/
         /*! exports provided: getModulators */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getModulators", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "getModulators", function() {
             return t;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), n = function(i) {
-            return { type: i >> 10 & 63, polarity: i >> 9 & 1, direction: i >> 8 & 1, palette: i >> 7 & 1, index: 127 & i };
-          }, t = function(i, p) {
-            if (i.id !== p) throw new f.ParseError("Unexpected chunk ID", "'".concat(p, "'"), "'".concat(i.id, "'"));
-            if (i.length % s.SF_MODULATOR_SIZE) throw new f.ParseError("Invalid size for the '".concat(p, "' sub-chunk"));
-            return i.iterate(function(h) {
-              return { source: n(h.getInt16BE()), id: h.getInt16BE(), value: h.getInt16BE(), valueSource: n(h.getInt16BE()), transform: h.getInt16BE() };
+          ), r = function(e) {
+            return { type: e >> 10 & 63, polarity: e >> 9 & 1, direction: e >> 8 & 1, palette: e >> 7 & 1, index: 127 & e };
+          }, t = function(e, c) {
+            if (e.id !== c) throw new f.ParseError("Unexpected chunk ID", "'".concat(c, "'"), "'".concat(e.id, "'"));
+            if (e.length % i.SF_MODULATOR_SIZE) throw new f.ParseError("Invalid size for the '".concat(c, "' sub-chunk"));
+            return e.iterate(function(h) {
+              return { source: r(h.getInt16BE()), id: h.getInt16BE(), value: h.getInt16BE(), valueSource: r(h.getInt16BE()), transform: h.getInt16BE() };
             });
           };
         }
@@ -4194,21 +4193,21 @@ function requireSoundFont2() {
           !*** ./src/chunks/presets/headers.ts ***!
           \***************************************/
         /*! exports provided: getPresetHeaders */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getPresetHeaders", function() {
-            return n;
+        function(d, s, _) {
+          _.r(s), _.d(s, "getPresetHeaders", function() {
+            return r;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), n = function(t) {
+          ), r = function(t) {
             if (t.id !== "phdr") throw new f.ParseError("Invalid chunk ID", "'phdr'", "'".concat(t.id, "'"));
-            if (t.length % s.SF_PRESET_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'phdr' sub-chunk");
-            return t.iterate(function(i) {
-              return { name: i.getString(), preset: i.getInt16(), bank: i.getInt16(), bagIndex: i.getInt16(), library: i.getUInt32(), genre: i.getUInt32(), morphology: i.getUInt32() };
+            if (t.length % i.SF_PRESET_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'phdr' sub-chunk");
+            return t.iterate(function(e) {
+              return { name: e.getString(), preset: e.getInt16(), bank: e.getInt16(), bagIndex: e.getInt16(), library: e.getUInt32(), genre: e.getUInt32(), morphology: e.getUInt32() };
             });
           };
         }
@@ -4217,13 +4216,13 @@ function requireSoundFont2() {
           !*** ./src/chunks/presets/index.ts ***!
           \*************************************/
         /*! exports provided: getPresetHeaders */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./headers */
             "./src/chunks/presets/headers.ts"
           );
-          e.d(l, "getPresetHeaders", function() {
+          _.d(s, "getPresetHeaders", function() {
             return f.getPresetHeaders;
           });
         }
@@ -4232,21 +4231,21 @@ function requireSoundFont2() {
           !*** ./src/chunks/samples/headers.ts ***!
           \***************************************/
         /*! exports provided: getSampleHeaders */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getSampleHeaders", function() {
-            return n;
+        function(d, s, _) {
+          _.r(s), _.d(s, "getSampleHeaders", function() {
+            return r;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), n = function(t) {
+          ), r = function(t) {
             if (t.id !== "shdr") throw new f.ParseError("Unexpected chunk ID", "'shdr'", "'".concat(t.id, "'"));
-            if (t.length % s.SF_SAMPLE_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'shdr' sub-chunk");
-            return t.iterate(function(i) {
-              return { name: i.getString(), start: i.getUInt32(), end: i.getUInt32(), startLoop: i.getUInt32(), endLoop: i.getUInt32(), sampleRate: i.getUInt32(), originalPitch: i.getByte(), pitchCorrection: i.getChar(), link: i.getInt16(), type: i.getInt16() };
+            if (t.length % i.SF_SAMPLE_HEADER_SIZE) throw new f.ParseError("Invalid size for the 'shdr' sub-chunk");
+            return t.iterate(function(e) {
+              return { name: e.getString(), start: e.getUInt32(), end: e.getUInt32(), startLoop: e.getUInt32(), endLoop: e.getUInt32(), sampleRate: e.getUInt32(), originalPitch: e.getByte(), pitchCorrection: e.getChar(), link: e.getInt16(), type: e.getInt16() };
             });
           };
         }
@@ -4255,13 +4254,13 @@ function requireSoundFont2() {
           !*** ./src/chunks/samples/index.ts ***!
           \*************************************/
         /*! exports provided: getSampleHeaders */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./headers */
             "./src/chunks/samples/headers.ts"
           );
-          e.d(l, "getSampleHeaders", function() {
+          _.d(s, "getSampleHeaders", function() {
             return f.getSampleHeaders;
           });
         }
@@ -4270,49 +4269,49 @@ function requireSoundFont2() {
           !*** ./src/chunks/zones.ts ***!
           \*****************************/
         /*! exports provided: getZones, getItemsInZone */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getZones", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "getZones", function() {
             return t;
-          }), e.d(l, "getItemsInZone", function() {
-            return i;
+          }), _.d(s, "getItemsInZone", function() {
+            return e;
           });
-          var f = e(
+          var f = _(
             /*! ~/riff */
             "./src/riff/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/constants */
             "./src/constants.ts"
-          ), n = e(
+          ), r = _(
             /*! ~/types */
             "./src/types/index.ts"
-          ), t = function(r, d) {
-            if (r.id !== d) throw new f.ParseError("Unexpected chunk ID", "'".concat(d, "'"), "'".concat(r.id, "'"));
-            if (r.length % s.SF_BAG_SIZE) throw new f.ParseError("Invalid size for the '".concat(d, "' sub-chunk"));
-            return r.iterate(function(a) {
+          ), t = function(l, G) {
+            if (l.id !== G) throw new f.ParseError("Unexpected chunk ID", "'".concat(G, "'"), "'".concat(l.id, "'"));
+            if (l.length % i.SF_BAG_SIZE) throw new f.ParseError("Invalid size for the '".concat(G, "' sub-chunk"));
+            return l.iterate(function(a) {
               return { generatorIndex: a.getInt16(), modulatorIndex: a.getInt16() };
             });
-          }, i = function(r, d, a, u, o, g) {
-            for (var R = [], U = 0; U < r.length; U++) {
-              for (var L = r[U], A = r[U + 1], b = L.bagIndex, y = A ? A.bagIndex : d.length, M = [], k = void 0, E = b; E < y; E++) {
-                var P = p(E, d, a), O = h(E, d, u), I = O[n.GeneratorType.KeyRange] && O[n.GeneratorType.KeyRange].range, N = O[g];
-                if (N) {
-                  var w = o[N.value];
-                  w && M.push({ keyRange: I, modulators: P, generators: O, reference: w });
-                } else E - b == 0 && (k = { keyRange: I, modulators: P, generators: O });
+          }, e = function(l, G, a, u, o, S) {
+            for (var R = [], g = 0; g < l.length; g++) {
+              for (var F = l[g], U = l[g + 1], m = F.bagIndex, A = U ? U.bagIndex : G.length, L = [], y = void 0, M = m; M < A; M++) {
+                var b = c(M, G, a), J = h(M, G, u), T = J[r.GeneratorType.KeyRange] && J[r.GeneratorType.KeyRange].range, E = J[S];
+                if (E) {
+                  var O = o[E.value];
+                  O && L.push({ keyRange: T, modulators: b, generators: J, reference: O });
+                } else M - m == 0 && (y = { keyRange: T, modulators: b, generators: J });
               }
-              R.push({ header: L, globalZone: k, zones: M });
+              R.push({ header: F, globalZone: y, zones: L });
             }
             return R;
-          }, p = function(r, d, a) {
-            var u = d[r], o = d[r + 1], g = u.modulatorIndex, R = o ? o.modulatorIndex : d.length;
-            return S(g, R, a);
-          }, h = function(r, d, a) {
-            var u = d[r], o = d[r + 1], g = u.generatorIndex, R = o ? o.generatorIndex : d.length;
-            return S(g, R, a);
-          }, S = function(r, d, a) {
-            for (var u = {}, o = r; o < d; o++) {
-              var g = a[o];
-              g && (u[g.id] = g);
+          }, c = function(l, G, a) {
+            var u = G[l], o = G[l + 1], S = u.modulatorIndex, R = o ? o.modulatorIndex : G.length;
+            return C(S, R, a);
+          }, h = function(l, G, a) {
+            var u = G[l], o = G[l + 1], S = u.generatorIndex, R = o ? o.generatorIndex : G.length;
+            return C(S, R, a);
+          }, C = function(l, G, a) {
+            for (var u = {}, o = l; o < G; o++) {
+              var S = a[o];
+              S && (u[S.id] = S);
             }
             return u;
           };
@@ -4322,76 +4321,76 @@ function requireSoundFont2() {
           !*** ./src/constants.ts ***!
           \**************************/
         /*! exports provided: SF_VERSION_LENGTH, SF_PRESET_HEADER_SIZE, SF_BAG_SIZE, SF_MODULATOR_SIZE, SF_GENERATOR_SIZE, SF_INSTRUMENT_HEADER_SIZE, SF_SAMPLE_HEADER_SIZE, DEFAULT_SAMPLE_RATE */
-        function(c, l, e) {
-          e.r(l), e.d(l, "SF_VERSION_LENGTH", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "SF_VERSION_LENGTH", function() {
             return f;
-          }), e.d(l, "SF_PRESET_HEADER_SIZE", function() {
-            return s;
-          }), e.d(l, "SF_BAG_SIZE", function() {
-            return n;
-          }), e.d(l, "SF_MODULATOR_SIZE", function() {
-            return t;
-          }), e.d(l, "SF_GENERATOR_SIZE", function() {
+          }), _.d(s, "SF_PRESET_HEADER_SIZE", function() {
             return i;
-          }), e.d(l, "SF_INSTRUMENT_HEADER_SIZE", function() {
-            return p;
-          }), e.d(l, "SF_SAMPLE_HEADER_SIZE", function() {
+          }), _.d(s, "SF_BAG_SIZE", function() {
+            return r;
+          }), _.d(s, "SF_MODULATOR_SIZE", function() {
+            return t;
+          }), _.d(s, "SF_GENERATOR_SIZE", function() {
+            return e;
+          }), _.d(s, "SF_INSTRUMENT_HEADER_SIZE", function() {
+            return c;
+          }), _.d(s, "SF_SAMPLE_HEADER_SIZE", function() {
             return h;
-          }), e.d(l, "DEFAULT_SAMPLE_RATE", function() {
-            return S;
+          }), _.d(s, "DEFAULT_SAMPLE_RATE", function() {
+            return C;
           });
-          var f = 4, s = 38, n = 4, t = 10, i = 4, p = 22, h = 46, S = 22050;
+          var f = 4, i = 38, r = 4, t = 10, e = 4, c = 22, h = 46, C = 22050;
         }
       ), "./src/index.ts": (
         /*!**********************!*\
           !*** ./src/index.ts ***!
           \**********************/
         /*! no static exports found */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./types */
             "./src/types/index.ts"
           );
-          for (var s in f) s !== "default" && function(p) {
-            e.d(l, p, function() {
-              return f[p];
+          for (var i in f) i !== "default" && function(c) {
+            _.d(s, c, function() {
+              return f[c];
             });
-          }(s);
-          var n = e(
+          }(i);
+          var r = _(
             /*! ./chunk */
             "./src/chunk.ts"
           );
-          e.d(l, "SF2Chunk", function() {
-            return n.SF2Chunk;
+          _.d(s, "SF2Chunk", function() {
+            return r.SF2Chunk;
           });
-          var t = e(
+          var t = _(
             /*! ./constants */
             "./src/constants.ts"
           );
-          e.d(l, "SF_VERSION_LENGTH", function() {
+          _.d(s, "SF_VERSION_LENGTH", function() {
             return t.SF_VERSION_LENGTH;
-          }), e.d(l, "SF_PRESET_HEADER_SIZE", function() {
+          }), _.d(s, "SF_PRESET_HEADER_SIZE", function() {
             return t.SF_PRESET_HEADER_SIZE;
-          }), e.d(l, "SF_BAG_SIZE", function() {
+          }), _.d(s, "SF_BAG_SIZE", function() {
             return t.SF_BAG_SIZE;
-          }), e.d(l, "SF_MODULATOR_SIZE", function() {
+          }), _.d(s, "SF_MODULATOR_SIZE", function() {
             return t.SF_MODULATOR_SIZE;
-          }), e.d(l, "SF_GENERATOR_SIZE", function() {
+          }), _.d(s, "SF_GENERATOR_SIZE", function() {
             return t.SF_GENERATOR_SIZE;
-          }), e.d(l, "SF_INSTRUMENT_HEADER_SIZE", function() {
+          }), _.d(s, "SF_INSTRUMENT_HEADER_SIZE", function() {
             return t.SF_INSTRUMENT_HEADER_SIZE;
-          }), e.d(l, "SF_SAMPLE_HEADER_SIZE", function() {
+          }), _.d(s, "SF_SAMPLE_HEADER_SIZE", function() {
             return t.SF_SAMPLE_HEADER_SIZE;
-          }), e.d(l, "DEFAULT_SAMPLE_RATE", function() {
+          }), _.d(s, "DEFAULT_SAMPLE_RATE", function() {
             return t.DEFAULT_SAMPLE_RATE;
           });
-          var i = e(
+          var e = _(
             /*! ./soundFont2 */
             "./src/soundFont2.ts"
           );
-          e.d(l, "SoundFont2", function() {
-            return i.SoundFont2;
+          _.d(s, "SoundFont2", function() {
+            return e.SoundFont2;
           });
         }
       ), "./src/riff/chunkIterator.ts": (
@@ -4399,39 +4398,39 @@ function requireSoundFont2() {
           !*** ./src/riff/chunkIterator.ts ***!
           \***********************************/
         /*! exports provided: ChunkIterator */
-        function(c, l, e) {
-          e.r(l), e.d(l, "ChunkIterator", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "ChunkIterator", function() {
             return t;
           });
-          var f = e(
+          var f = _(
             /*! ~/utils */
             "./src/utils/index.ts"
           );
-          function s(i, p) {
-            for (var h = 0; h < p.length; h++) {
-              var S = p[h];
-              S.enumerable = S.enumerable || !1, S.configurable = !0, "value" in S && (S.writable = !0), Object.defineProperty(i, S.key, S);
+          function i(e, c) {
+            for (var h = 0; h < c.length; h++) {
+              var C = c[h];
+              C.enumerable = C.enumerable || !1, C.configurable = !0, "value" in C && (C.writable = !0), Object.defineProperty(e, C.key, C);
             }
           }
-          function n(i, p, h) {
-            return p in i ? Object.defineProperty(i, p, { value: h, enumerable: !0, configurable: !0, writable: !0 }) : i[p] = h, i;
+          function r(e, c, h) {
+            return c in e ? Object.defineProperty(e, c, { value: h, enumerable: !0, configurable: !0, writable: !0 }) : e[c] = h, e;
           }
           var t = function() {
-            function i(S) {
-              var r = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0;
-              (function(d, a) {
-                if (!(d instanceof a)) throw new TypeError("Cannot call a class as a function");
-              })(this, i), n(this, "target", []), n(this, "chunk", void 0), n(this, "position", 0), this.chunk = S, this.position = r;
+            function e(C) {
+              var l = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0;
+              (function(G, a) {
+                if (!(G instanceof a)) throw new TypeError("Cannot call a class as a function");
+              })(this, e), r(this, "target", []), r(this, "chunk", void 0), r(this, "position", 0), this.chunk = C, this.position = l;
             }
-            var p, h;
-            return p = i, (h = [{ key: "iterate", value: function(S) {
+            var c, h;
+            return c = e, (h = [{ key: "iterate", value: function(C) {
               for (; this.position < this.chunk.length; ) {
-                var r = S(this);
-                r && this.target.push(r);
+                var l = C(this);
+                l && this.target.push(l);
               }
             } }, { key: "getString", value: function() {
-              var S = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 20, r = Object(f.getStringFromBuffer)(this.getBuffer(this.position, S));
-              return this.position += S, r;
+              var C = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 20, l = Object(f.getStringFromBuffer)(this.getBuffer(this.position, C));
+              return this.position += C, l;
             } }, { key: "getInt16", value: function() {
               return this.chunk.buffer[this.position++] | this.chunk.buffer[this.position++] << 8;
             } }, { key: "getInt16BE", value: function() {
@@ -4442,13 +4441,13 @@ function requireSoundFont2() {
               return this.chunk.buffer[this.position++];
             } }, { key: "getChar", value: function() {
               return this.chunk.buffer[this.position++] << 24 >> 24;
-            } }, { key: "skip", value: function(S) {
-              this.position += S;
-            } }, { key: "getBuffer", value: function(S, r) {
-              return this.chunk.buffer.subarray(S, S + r);
+            } }, { key: "skip", value: function(C) {
+              this.position += C;
+            } }, { key: "getBuffer", value: function(C, l) {
+              return this.chunk.buffer.subarray(C, C + l);
             } }, { key: "currentPosition", get: function() {
               return this.position;
-            } }]) && s(p.prototype, h), i;
+            } }]) && i(c.prototype, h), e;
           }();
         }
       ), "./src/riff/index.ts": (
@@ -4456,42 +4455,42 @@ function requireSoundFont2() {
           !*** ./src/riff/index.ts ***!
           \***************************/
         /*! exports provided: ChunkIterator, ParseError, parseBuffer, getChunk, getChunkLength, getSubChunks, getChunkId, RIFFChunk */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./chunkIterator */
             "./src/riff/chunkIterator.ts"
           );
-          e.d(l, "ChunkIterator", function() {
+          _.d(s, "ChunkIterator", function() {
             return f.ChunkIterator;
           });
-          var s = e(
+          var i = _(
             /*! ./parseError */
             "./src/riff/parseError.ts"
           );
-          e.d(l, "ParseError", function() {
-            return s.ParseError;
+          _.d(s, "ParseError", function() {
+            return i.ParseError;
           });
-          var n = e(
+          var r = _(
             /*! ./parser */
             "./src/riff/parser.ts"
           );
-          e.d(l, "parseBuffer", function() {
-            return n.parseBuffer;
-          }), e.d(l, "getChunk", function() {
-            return n.getChunk;
-          }), e.d(l, "getChunkLength", function() {
-            return n.getChunkLength;
-          }), e.d(l, "getSubChunks", function() {
-            return n.getSubChunks;
-          }), e.d(l, "getChunkId", function() {
-            return n.getChunkId;
+          _.d(s, "parseBuffer", function() {
+            return r.parseBuffer;
+          }), _.d(s, "getChunk", function() {
+            return r.getChunk;
+          }), _.d(s, "getChunkLength", function() {
+            return r.getChunkLength;
+          }), _.d(s, "getSubChunks", function() {
+            return r.getSubChunks;
+          }), _.d(s, "getChunkId", function() {
+            return r.getChunkId;
           });
-          var t = e(
+          var t = _(
             /*! ./riffChunk */
             "./src/riff/riffChunk.ts"
           );
-          e.d(l, "RIFFChunk", function() {
+          _.d(s, "RIFFChunk", function() {
             return t.RIFFChunk;
           });
         }
@@ -4500,37 +4499,37 @@ function requireSoundFont2() {
           !*** ./src/riff/parseError.ts ***!
           \********************************/
         /*! exports provided: ParseError */
-        function(c, l, e) {
-          function f(S) {
-            return (f = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(r) {
-              return typeof r;
-            } : function(r) {
-              return r && typeof Symbol == "function" && r.constructor === Symbol && r !== Symbol.prototype ? "symbol" : typeof r;
-            })(S);
+        function(d, s, _) {
+          function f(C) {
+            return (f = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(l) {
+              return typeof l;
+            } : function(l) {
+              return l && typeof Symbol == "function" && l.constructor === Symbol && l !== Symbol.prototype ? "symbol" : typeof l;
+            })(C);
           }
-          function s(S, r) {
-            return !r || f(r) !== "object" && typeof r != "function" ? function(d) {
-              if (d === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-              return d;
-            }(S) : r;
+          function i(C, l) {
+            return !l || f(l) !== "object" && typeof l != "function" ? function(G) {
+              if (G === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+              return G;
+            }(C) : l;
           }
-          function n(S) {
-            var r = typeof Map == "function" ? /* @__PURE__ */ new Map() : void 0;
-            return (n = function(d) {
-              if (d === null || (a = d, Function.toString.call(a).indexOf("[native code]") === -1)) return d;
+          function r(C) {
+            var l = typeof Map == "function" ? /* @__PURE__ */ new Map() : void 0;
+            return (r = function(G) {
+              if (G === null || (a = G, Function.toString.call(a).indexOf("[native code]") === -1)) return G;
               var a;
-              if (typeof d != "function") throw new TypeError("Super expression must either be null or a function");
-              if (r !== void 0) {
-                if (r.has(d)) return r.get(d);
-                r.set(d, u);
+              if (typeof G != "function") throw new TypeError("Super expression must either be null or a function");
+              if (l !== void 0) {
+                if (l.has(G)) return l.get(G);
+                l.set(G, u);
               }
               function u() {
-                return t(d, arguments, p(this).constructor);
+                return t(G, arguments, c(this).constructor);
               }
-              return u.prototype = Object.create(d.prototype, { constructor: { value: u, enumerable: !1, writable: !0, configurable: !0 } }), i(u, d);
-            })(S);
+              return u.prototype = Object.create(G.prototype, { constructor: { value: u, enumerable: !1, writable: !0, configurable: !0 } }), e(u, G);
+            })(C);
           }
-          function t(S, r, d) {
+          function t(C, l, G) {
             return (t = function() {
               if (typeof Reflect > "u" || !Reflect.construct || Reflect.construct.sham) return !1;
               if (typeof Proxy == "function") return !0;
@@ -4541,35 +4540,35 @@ function requireSoundFont2() {
                 return !1;
               }
             }() ? Reflect.construct : function(a, u, o) {
-              var g = [null];
-              g.push.apply(g, u);
-              var R = new (Function.bind.apply(a, g))();
-              return o && i(R, o.prototype), R;
+              var S = [null];
+              S.push.apply(S, u);
+              var R = new (Function.bind.apply(a, S))();
+              return o && e(R, o.prototype), R;
             }).apply(null, arguments);
           }
-          function i(S, r) {
-            return (i = Object.setPrototypeOf || function(d, a) {
-              return d.__proto__ = a, d;
-            })(S, r);
+          function e(C, l) {
+            return (e = Object.setPrototypeOf || function(G, a) {
+              return G.__proto__ = a, G;
+            })(C, l);
           }
-          function p(S) {
-            return (p = Object.setPrototypeOf ? Object.getPrototypeOf : function(r) {
-              return r.__proto__ || Object.getPrototypeOf(r);
-            })(S);
+          function c(C) {
+            return (c = Object.setPrototypeOf ? Object.getPrototypeOf : function(l) {
+              return l.__proto__ || Object.getPrototypeOf(l);
+            })(C);
           }
-          e.r(l), e.d(l, "ParseError", function() {
+          _.r(s), _.d(s, "ParseError", function() {
             return h;
           });
-          var h = function(S) {
-            function r(d, a, u) {
-              return function(o, g) {
-                if (!(o instanceof g)) throw new TypeError("Cannot call a class as a function");
-              }(this, r), s(this, p(r).call(this, "".concat(d).concat(a && u ? ", expected ".concat(a, ", received ").concat(u) : "")));
+          var h = function(C) {
+            function l(G, a, u) {
+              return function(o, S) {
+                if (!(o instanceof S)) throw new TypeError("Cannot call a class as a function");
+              }(this, l), i(this, c(l).call(this, "".concat(G).concat(a && u ? ", expected ".concat(a, ", received ").concat(u) : "")));
             }
-            return function(d, a) {
+            return function(G, a) {
               if (typeof a != "function" && a !== null) throw new TypeError("Super expression must either be null or a function");
-              d.prototype = Object.create(a && a.prototype, { constructor: { value: d, writable: !0, configurable: !0 } }), a && i(d, a);
-            }(r, n(Error)), r;
+              G.prototype = Object.create(a && a.prototype, { constructor: { value: G, writable: !0, configurable: !0 } }), a && e(G, a);
+            }(l, r(Error)), l;
           }();
         }
       ), "./src/riff/parser.ts": (
@@ -4577,48 +4576,48 @@ function requireSoundFont2() {
           !*** ./src/riff/parser.ts ***!
           \****************************/
         /*! exports provided: parseBuffer, getChunk, getChunkLength, getSubChunks, getChunkId */
-        function(c, l, e) {
-          e.r(l), e.d(l, "parseBuffer", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "parseBuffer", function() {
             return t;
-          }), e.d(l, "getChunk", function() {
-            return i;
-          }), e.d(l, "getChunkLength", function() {
-            return p;
-          }), e.d(l, "getSubChunks", function() {
+          }), _.d(s, "getChunk", function() {
+            return e;
+          }), _.d(s, "getChunkLength", function() {
+            return c;
+          }), _.d(s, "getSubChunks", function() {
             return h;
-          }), e.d(l, "getChunkId", function() {
-            return S;
+          }), _.d(s, "getChunkId", function() {
+            return C;
           });
-          var f = e(
+          var f = _(
             /*! ./parseError */
             "./src/riff/parseError.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/utils/buffer */
             "./src/utils/buffer.ts"
-          ), n = e(
+          ), r = _(
             /*! ./riffChunk */
             "./src/riff/riffChunk.ts"
-          ), t = function(r) {
-            var d = S(r);
-            if (d !== "RIFF") throw new f.ParseError("Invalid file format", "RIFF", d);
-            var a = S(r, 8);
+          ), t = function(l) {
+            var G = C(l);
+            if (G !== "RIFF") throw new f.ParseError("Invalid file format", "RIFF", G);
+            var a = C(l, 8);
             if (a !== "sfbk") throw new f.ParseError("Invalid signature", "sfbk", a);
-            var u = r.subarray(8), o = h(u.subarray(4));
-            return new n.RIFFChunk(d, u.length, u, o);
-          }, i = function(r, d) {
-            var a = S(r, d), u = p(r, d + 4), o = [];
-            return a !== "RIFF" && a !== "LIST" || (o = h(r.subarray(d + 12))), new n.RIFFChunk(a, u, r.subarray(d + 8), o);
-          }, p = function(r, d) {
-            return ((r = r.subarray(d, d + 4))[0] | r[1] << 8 | r[2] << 16 | r[3] << 24) >>> 0;
-          }, h = function(r) {
-            for (var d = [], a = 0; a <= r.length - 8; ) {
-              var u = i(r, a);
-              d.push(u), a = (a += 8 + u.length) % 2 ? a + 1 : a;
+            var u = l.subarray(8), o = h(u.subarray(4));
+            return new r.RIFFChunk(G, u.length, u, o);
+          }, e = function(l, G) {
+            var a = C(l, G), u = c(l, G + 4), o = [];
+            return a !== "RIFF" && a !== "LIST" || (o = h(l.subarray(G + 12))), new r.RIFFChunk(a, u, l.subarray(G + 8), o);
+          }, c = function(l, G) {
+            return ((l = l.subarray(G, G + 4))[0] | l[1] << 8 | l[2] << 16 | l[3] << 24) >>> 0;
+          }, h = function(l) {
+            for (var G = [], a = 0; a <= l.length - 8; ) {
+              var u = e(l, a);
+              G.push(u), a = (a += 8 + u.length) % 2 ? a + 1 : a;
             }
-            return d;
-          }, S = function(r) {
-            var d = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0;
-            return Object(s.getStringFromBuffer)(r.subarray(d, d + 4));
+            return G;
+          }, C = function(l) {
+            var G = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0;
+            return Object(i.getStringFromBuffer)(l.subarray(G, G + 4));
           };
         }
       ), "./src/riff/riffChunk.ts": (
@@ -4626,57 +4625,57 @@ function requireSoundFont2() {
           !*** ./src/riff/riffChunk.ts ***!
           \*******************************/
         /*! exports provided: RIFFChunk */
-        function(c, l, e) {
-          e.r(l), e.d(l, "RIFFChunk", function() {
-            return i;
+        function(d, s, _) {
+          _.r(s), _.d(s, "RIFFChunk", function() {
+            return e;
           });
-          var f = e(
+          var f = _(
             /*! ./chunkIterator */
             "./src/riff/chunkIterator.ts"
-          ), s = e(
+          ), i = _(
             /*! ~/utils */
             "./src/utils/index.ts"
           );
-          function n(p, h) {
-            for (var S = 0; S < h.length; S++) {
-              var r = h[S];
-              r.enumerable = r.enumerable || !1, r.configurable = !0, "value" in r && (r.writable = !0), Object.defineProperty(p, r.key, r);
+          function r(c, h) {
+            for (var C = 0; C < h.length; C++) {
+              var l = h[C];
+              l.enumerable = l.enumerable || !1, l.configurable = !0, "value" in l && (l.writable = !0), Object.defineProperty(c, l.key, l);
             }
           }
-          function t(p, h, S) {
-            return h in p ? Object.defineProperty(p, h, { value: S, enumerable: !0, configurable: !0, writable: !0 }) : p[h] = S, p;
+          function t(c, h, C) {
+            return h in c ? Object.defineProperty(c, h, { value: C, enumerable: !0, configurable: !0, writable: !0 }) : c[h] = C, c;
           }
-          var i = function() {
-            function p(r, d, a, u) {
-              (function(o, g) {
-                if (!(o instanceof g)) throw new TypeError("Cannot call a class as a function");
-              })(this, p), t(this, "id", void 0), t(this, "length", void 0), t(this, "buffer", void 0), t(this, "subChunks", void 0), this.id = r, this.length = d, this.buffer = a, this.subChunks = u;
+          var e = function() {
+            function c(l, G, a, u) {
+              (function(o, S) {
+                if (!(o instanceof S)) throw new TypeError("Cannot call a class as a function");
+              })(this, c), t(this, "id", void 0), t(this, "length", void 0), t(this, "buffer", void 0), t(this, "subChunks", void 0), this.id = l, this.length = G, this.buffer = a, this.subChunks = u;
             }
-            var h, S;
-            return h = p, (S = [{ key: "getString", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0, d = arguments.length > 1 ? arguments[1] : void 0;
-              return Object(s.getStringFromBuffer)(this.getBuffer(r, d || this.length - r));
+            var h, C;
+            return h = c, (C = [{ key: "getString", value: function() {
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0, G = arguments.length > 1 ? arguments[1] : void 0;
+              return Object(i.getStringFromBuffer)(this.getBuffer(l, G || this.length - l));
             } }, { key: "getInt16", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
-              return this.buffer[r++] | this.buffer[r] << 8;
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
+              return this.buffer[l++] | this.buffer[l] << 8;
             } }, { key: "getUInt32", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
-              return (this.buffer[r++] | this.buffer[r++] << 8 | this.buffer[r++] << 16 | this.buffer[r] << 24) >>> 0;
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
+              return (this.buffer[l++] | this.buffer[l++] << 8 | this.buffer[l++] << 16 | this.buffer[l] << 24) >>> 0;
             } }, { key: "getByte", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
-              return this.buffer[r];
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
+              return this.buffer[l];
             } }, { key: "getChar", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
-              return this.buffer[r] << 24 >> 24;
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
+              return this.buffer[l] << 24 >> 24;
             } }, { key: "iterator", value: function() {
-              var r = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
-              return new f.ChunkIterator(this, r);
-            } }, { key: "iterate", value: function(r) {
-              var d = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0, a = new f.ChunkIterator(this, d);
-              return a.iterate(r), a.target;
-            } }, { key: "getBuffer", value: function(r, d) {
-              return this.buffer.subarray(r, r + d);
-            } }]) && n(h.prototype, S), p;
+              var l = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : 0;
+              return new f.ChunkIterator(this, l);
+            } }, { key: "iterate", value: function(l) {
+              var G = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0, a = new f.ChunkIterator(this, G);
+              return a.iterate(l), a.target;
+            } }, { key: "getBuffer", value: function(l, G) {
+              return this.buffer.subarray(l, l + G);
+            } }]) && r(h.prototype, C), c;
           }();
         }
       ), "./src/soundFont2.ts": (
@@ -4684,108 +4683,108 @@ function requireSoundFont2() {
           !*** ./src/soundFont2.ts ***!
           \***************************/
         /*! exports provided: SoundFont2 */
-        function(c, l, e) {
-          e.r(l), e.d(l, "SoundFont2", function() {
-            return d;
+        function(d, s, _) {
+          _.r(s), _.d(s, "SoundFont2", function() {
+            return G;
           });
-          var f = e(
+          var f = _(
             /*! ./types */
             "./src/types/index.ts"
-          ), s = e(
+          ), i = _(
             /*! ./chunk */
             "./src/chunk.ts"
-          ), n = e(
+          ), r = _(
             /*! ./riff */
             "./src/riff/index.ts"
-          ), t = e(
+          ), t = _(
             /*! ./chunks */
             "./src/chunks/index.ts"
-          ), i = e(
+          ), e = _(
             /*! ./utils */
             "./src/utils/index.ts"
           );
-          function p(a) {
+          function c(a) {
             for (var u = 1; u < arguments.length; u++) {
-              var o = arguments[u] != null ? arguments[u] : {}, g = Object.keys(o);
-              typeof Object.getOwnPropertySymbols == "function" && (g = g.concat(Object.getOwnPropertySymbols(o).filter(function(R) {
+              var o = arguments[u] != null ? arguments[u] : {}, S = Object.keys(o);
+              typeof Object.getOwnPropertySymbols == "function" && (S = S.concat(Object.getOwnPropertySymbols(o).filter(function(R) {
                 return Object.getOwnPropertyDescriptor(o, R).enumerable;
-              }))), g.forEach(function(R) {
-                r(a, R, o[R]);
+              }))), S.forEach(function(R) {
+                l(a, R, o[R]);
               });
             }
             return a;
           }
           function h(a, u) {
             for (var o = 0; o < u.length; o++) {
-              var g = u[o];
-              g.enumerable = g.enumerable || !1, g.configurable = !0, "value" in g && (g.writable = !0), Object.defineProperty(a, g.key, g);
+              var S = u[o];
+              S.enumerable = S.enumerable || !1, S.configurable = !0, "value" in S && (S.writable = !0), Object.defineProperty(a, S.key, S);
             }
           }
-          function S(a, u, o) {
+          function C(a, u, o) {
             return u && h(a.prototype, u), o && h(a, o), a;
           }
-          function r(a, u, o) {
+          function l(a, u, o) {
             return u in a ? Object.defineProperty(a, u, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : a[u] = o, a;
           }
-          var d = function() {
+          var G = function() {
             function a(u) {
-              if (function(g, R) {
-                if (!(g instanceof R)) throw new TypeError("Cannot call a class as a function");
-              }(this, a), r(this, "chunk", void 0), r(this, "metaData", void 0), r(this, "sampleData", void 0), r(this, "samples", void 0), r(this, "presetData", void 0), r(this, "instruments", void 0), r(this, "presets", void 0), r(this, "banks", void 0), !(u instanceof s.SF2Chunk)) {
-                var o = Object(n.parseBuffer)(u);
-                u = new s.SF2Chunk(o);
+              if (function(S, R) {
+                if (!(S instanceof R)) throw new TypeError("Cannot call a class as a function");
+              }(this, a), l(this, "chunk", void 0), l(this, "metaData", void 0), l(this, "sampleData", void 0), l(this, "samples", void 0), l(this, "presetData", void 0), l(this, "instruments", void 0), l(this, "presets", void 0), l(this, "banks", void 0), !(u instanceof i.SF2Chunk)) {
+                var o = Object(r.parseBuffer)(u);
+                u = new i.SF2Chunk(o);
               }
-              if (u.subChunks.length !== 3) throw new n.ParseError("Invalid sfbk structure", "3 chunks", "".concat(u.subChunks.length, " chunks"));
+              if (u.subChunks.length !== 3) throw new r.ParseError("Invalid sfbk structure", "3 chunks", "".concat(u.subChunks.length, " chunks"));
               this.chunk = u, this.metaData = u.subChunks[0].getMetaData(), this.sampleData = u.subChunks[1].getSampleData(), this.presetData = u.subChunks[2].getPresetData(), this.samples = this.getSamples(), this.instruments = this.getInstruments(), this.presets = this.getPresets(), this.banks = this.getBanks();
             }
-            return S(a, null, [{ key: "from", value: function(u) {
+            return C(a, null, [{ key: "from", value: function(u) {
               return new a(u);
-            } }]), S(a, [{ key: "getKeyData", value: function(u) {
-              var o = this, g = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0, R = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : 0;
-              return Object(i.memoize)(function(U, L, A) {
-                var b = o.banks[L];
-                if (b) {
-                  var y = b.presets[A];
-                  if (y) {
-                    var M = y.zones.find(function(N) {
-                      return o.isKeyInRange(N, U);
+            } }]), C(a, [{ key: "getKeyData", value: function(u) {
+              var o = this, S = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0, R = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : 0;
+              return Object(e.memoize)(function(g, F, U) {
+                var m = o.banks[F];
+                if (m) {
+                  var A = m.presets[U];
+                  if (A) {
+                    var L = A.zones.find(function(E) {
+                      return o.isKeyInRange(E, g);
                     });
-                    if (M) {
-                      var k = M.instrument, E = k.zones.find(function(N) {
-                        return o.isKeyInRange(N, U);
+                    if (L) {
+                      var y = L.instrument, M = y.zones.find(function(E) {
+                        return o.isKeyInRange(E, g);
                       });
-                      if (E) {
-                        var P = E.sample, O = p({}, M.generators, E.generators), I = p({}, M.modulators, E.modulators);
-                        return { keyNumber: U, preset: y, instrument: k, sample: P, generators: O, modulators: I };
+                      if (M) {
+                        var b = M.sample, J = c({}, L.generators, M.generators), T = c({}, L.modulators, M.modulators);
+                        return { keyNumber: g, preset: A, instrument: y, sample: b, generators: J, modulators: T };
                       }
                     }
                   }
                 }
                 return null;
-              })(u, g, R);
+              })(u, S, R);
             } }, { key: "isKeyInRange", value: function(u, o) {
               return u.keyRange === void 0 || u.keyRange.lo <= o && u.keyRange.hi >= o;
             } }, { key: "getBanks", value: function() {
               return this.presets.reduce(function(u, o) {
-                var g = o.header.bank;
-                return u[g] || (u[g] = { presets: [] }), u[g].presets[o.header.preset] = o, u;
+                var S = o.header.bank;
+                return u[S] || (u[S] = { presets: [] }), u[S].presets[o.header.preset] = o, u;
               }, []);
             } }, { key: "getPresets", value: function() {
-              var u = this.presetData, o = u.presetHeaders, g = u.presetZones, R = u.presetGenerators, U = u.presetModulators;
-              return Object(t.getItemsInZone)(o, g, U, R, this.instruments, f.GeneratorType.Instrument).filter(function(L) {
-                return L.header.name !== "EOP";
-              }).map(function(L) {
-                return { header: L.header, globalZone: L.globalZone, zones: L.zones.map(function(A) {
-                  return { keyRange: A.keyRange, generators: A.generators, modulators: A.modulators, instrument: A.reference };
+              var u = this.presetData, o = u.presetHeaders, S = u.presetZones, R = u.presetGenerators, g = u.presetModulators;
+              return Object(t.getItemsInZone)(o, S, g, R, this.instruments, f.GeneratorType.Instrument).filter(function(F) {
+                return F.header.name !== "EOP";
+              }).map(function(F) {
+                return { header: F.header, globalZone: F.globalZone, zones: F.zones.map(function(U) {
+                  return { keyRange: U.keyRange, generators: U.generators, modulators: U.modulators, instrument: U.reference };
                 }) };
               });
             } }, { key: "getInstruments", value: function() {
-              var u = this.presetData, o = u.instrumentHeaders, g = u.instrumentZones, R = u.instrumentModulators, U = u.instrumentGenerators;
-              return Object(t.getItemsInZone)(o, g, R, U, this.samples, f.GeneratorType.SampleId).filter(function(L) {
-                return L.header.name !== "EOI";
-              }).map(function(L) {
-                return { header: L.header, globalZone: L.globalZone, zones: L.zones.map(function(A) {
-                  return { keyRange: A.keyRange, generators: A.generators, modulators: A.modulators, sample: A.reference };
+              var u = this.presetData, o = u.instrumentHeaders, S = u.instrumentZones, R = u.instrumentModulators, g = u.instrumentGenerators;
+              return Object(t.getItemsInZone)(o, S, R, g, this.samples, f.GeneratorType.SampleId).filter(function(F) {
+                return F.header.name !== "EOI";
+              }).map(function(F) {
+                return { header: F.header, globalZone: F.globalZone, zones: F.zones.map(function(U) {
+                  return { keyRange: U.keyRange, generators: U.generators, modulators: U.modulators, sample: U.reference };
                 }) };
               });
             } }, { key: "getSamples", value: function() {
@@ -4804,219 +4803,219 @@ function requireSoundFont2() {
           !*** ./src/types/bank.ts ***!
           \***************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/generator.ts": (
         /*!********************************!*\
           !*** ./src/types/generator.ts ***!
           \********************************/
         /*! exports provided: GeneratorType, DEFAULT_GENERATOR_VALUES */
-        function(c, l, e) {
-          var f, s;
-          function n(i, p, h) {
-            return p in i ? Object.defineProperty(i, p, { value: h, enumerable: !0, configurable: !0, writable: !0 }) : i[p] = h, i;
+        function(d, s, _) {
+          var f, i;
+          function r(e, c, h) {
+            return c in e ? Object.defineProperty(e, c, { value: h, enumerable: !0, configurable: !0, writable: !0 }) : e[c] = h, e;
           }
-          e.r(l), e.d(l, "GeneratorType", function() {
-            return s;
-          }), e.d(l, "DEFAULT_GENERATOR_VALUES", function() {
+          _.r(s), _.d(s, "GeneratorType", function() {
+            return i;
+          }), _.d(s, "DEFAULT_GENERATOR_VALUES", function() {
             return t;
-          }), function(i) {
-            i[i.StartAddrsOffset = 0] = "StartAddrsOffset", i[i.EndAddrsOffset = 1] = "EndAddrsOffset", i[i.StartLoopAddrsOffset = 2] = "StartLoopAddrsOffset", i[i.EndLoopAddrsOffset = 3] = "EndLoopAddrsOffset", i[i.StartAddrsCoarseOffset = 4] = "StartAddrsCoarseOffset", i[i.ModLFOToPitch = 5] = "ModLFOToPitch", i[i.VibLFOToPitch = 6] = "VibLFOToPitch", i[i.ModEnvToPitch = 7] = "ModEnvToPitch", i[i.InitialFilterFc = 8] = "InitialFilterFc", i[i.InitialFilterQ = 9] = "InitialFilterQ", i[i.ModLFOToFilterFc = 10] = "ModLFOToFilterFc", i[i.ModEnvToFilterFc = 11] = "ModEnvToFilterFc", i[i.EndAddrsCoarseOffset = 12] = "EndAddrsCoarseOffset", i[i.ModLFOToVolume = 13] = "ModLFOToVolume", i[i.Unused1 = 14] = "Unused1", i[i.ChorusEffectsSend = 15] = "ChorusEffectsSend", i[i.ReverbEffectsSend = 16] = "ReverbEffectsSend", i[i.Pan = 17] = "Pan", i[i.Unused2 = 18] = "Unused2", i[i.Unused3 = 19] = "Unused3", i[i.Unused4 = 20] = "Unused4", i[i.DelayModLFO = 21] = "DelayModLFO", i[i.FreqModLFO = 22] = "FreqModLFO", i[i.DelayVibLFO = 23] = "DelayVibLFO", i[i.FreqVibLFO = 24] = "FreqVibLFO", i[i.DelayModEnv = 25] = "DelayModEnv", i[i.AttackModEnv = 26] = "AttackModEnv", i[i.HoldModEnv = 27] = "HoldModEnv", i[i.DecayModEnv = 28] = "DecayModEnv", i[i.SustainModEnv = 29] = "SustainModEnv", i[i.ReleaseModEnv = 30] = "ReleaseModEnv", i[i.KeyNumToModEnvHold = 31] = "KeyNumToModEnvHold", i[i.KeyNumToModEnvDecay = 32] = "KeyNumToModEnvDecay", i[i.DelayVolEnv = 33] = "DelayVolEnv", i[i.AttackVolEnv = 34] = "AttackVolEnv", i[i.HoldVolEnv = 35] = "HoldVolEnv", i[i.DecayVolEnv = 36] = "DecayVolEnv", i[i.SustainVolEnv = 37] = "SustainVolEnv", i[i.ReleaseVolEnv = 38] = "ReleaseVolEnv", i[i.KeyNumToVolEnvHold = 39] = "KeyNumToVolEnvHold", i[i.KeyNumToVolEnvDecay = 40] = "KeyNumToVolEnvDecay", i[i.Instrument = 41] = "Instrument", i[i.Reserved1 = 42] = "Reserved1", i[i.KeyRange = 43] = "KeyRange", i[i.VelRange = 44] = "VelRange", i[i.StartLoopAddrsCoarseOffset = 45] = "StartLoopAddrsCoarseOffset", i[i.KeyNum = 46] = "KeyNum", i[i.Velocity = 47] = "Velocity", i[i.InitialAttenuation = 48] = "InitialAttenuation", i[i.Reserved2 = 49] = "Reserved2", i[i.EndLoopAddrsCoarseOffset = 50] = "EndLoopAddrsCoarseOffset", i[i.CoarseTune = 51] = "CoarseTune", i[i.FineTune = 52] = "FineTune", i[i.SampleId = 53] = "SampleId", i[i.SampleModes = 54] = "SampleModes", i[i.Reserved3 = 55] = "Reserved3", i[i.ScaleTuning = 56] = "ScaleTuning", i[i.ExclusiveClass = 57] = "ExclusiveClass", i[i.OverridingRootKey = 58] = "OverridingRootKey", i[i.Unused5 = 59] = "Unused5", i[i.EndOper = 60] = "EndOper";
-          }(s || (s = {}));
-          var t = (n(f = {}, s.StartAddrsOffset, 0), n(f, s.EndAddrsOffset, 0), n(f, s.StartLoopAddrsOffset, 0), n(f, s.EndLoopAddrsOffset, 0), n(f, s.StartAddrsCoarseOffset, 0), n(f, s.ModLFOToPitch, 0), n(f, s.VibLFOToPitch, 0), n(f, s.ModEnvToPitch, 0), n(f, s.InitialFilterFc, 13500), n(f, s.InitialFilterQ, 0), n(f, s.ModLFOToFilterFc, 0), n(f, s.ModEnvToFilterFc, 0), n(f, s.EndAddrsCoarseOffset, 0), n(f, s.ModLFOToVolume, 0), n(f, s.ChorusEffectsSend, 0), n(f, s.ReverbEffectsSend, 0), n(f, s.Pan, 0), n(f, s.DelayModLFO, -12e3), n(f, s.FreqModLFO, 0), n(f, s.DelayVibLFO, -12e3), n(f, s.FreqVibLFO, 0), n(f, s.DelayModEnv, -12e3), n(f, s.AttackModEnv, -12e3), n(f, s.HoldModEnv, -12e3), n(f, s.DecayModEnv, -12e3), n(f, s.SustainModEnv, 0), n(f, s.ReleaseModEnv, -12e3), n(f, s.KeyNumToModEnvHold, 0), n(f, s.KeyNumToModEnvDecay, 0), n(f, s.DelayVolEnv, -12e3), n(f, s.AttackVolEnv, -12e3), n(f, s.HoldVolEnv, -12e3), n(f, s.DecayVolEnv, -12e3), n(f, s.SustainVolEnv, 0), n(f, s.ReleaseVolEnv, -12e3), n(f, s.KeyNumToVolEnvHold, 0), n(f, s.KeyNumToVolEnvDecay, 0), n(f, s.StartLoopAddrsCoarseOffset, 0), n(f, s.KeyNum, -1), n(f, s.Velocity, -1), n(f, s.InitialAttenuation, 0), n(f, s.EndLoopAddrsCoarseOffset, 0), n(f, s.CoarseTune, 0), n(f, s.FineTune, 0), n(f, s.SampleModes, 0), n(f, s.ScaleTuning, 100), n(f, s.ExclusiveClass, 0), n(f, s.OverridingRootKey, -1), f);
+          }), function(e) {
+            e[e.StartAddrsOffset = 0] = "StartAddrsOffset", e[e.EndAddrsOffset = 1] = "EndAddrsOffset", e[e.StartLoopAddrsOffset = 2] = "StartLoopAddrsOffset", e[e.EndLoopAddrsOffset = 3] = "EndLoopAddrsOffset", e[e.StartAddrsCoarseOffset = 4] = "StartAddrsCoarseOffset", e[e.ModLFOToPitch = 5] = "ModLFOToPitch", e[e.VibLFOToPitch = 6] = "VibLFOToPitch", e[e.ModEnvToPitch = 7] = "ModEnvToPitch", e[e.InitialFilterFc = 8] = "InitialFilterFc", e[e.InitialFilterQ = 9] = "InitialFilterQ", e[e.ModLFOToFilterFc = 10] = "ModLFOToFilterFc", e[e.ModEnvToFilterFc = 11] = "ModEnvToFilterFc", e[e.EndAddrsCoarseOffset = 12] = "EndAddrsCoarseOffset", e[e.ModLFOToVolume = 13] = "ModLFOToVolume", e[e.Unused1 = 14] = "Unused1", e[e.ChorusEffectsSend = 15] = "ChorusEffectsSend", e[e.ReverbEffectsSend = 16] = "ReverbEffectsSend", e[e.Pan = 17] = "Pan", e[e.Unused2 = 18] = "Unused2", e[e.Unused3 = 19] = "Unused3", e[e.Unused4 = 20] = "Unused4", e[e.DelayModLFO = 21] = "DelayModLFO", e[e.FreqModLFO = 22] = "FreqModLFO", e[e.DelayVibLFO = 23] = "DelayVibLFO", e[e.FreqVibLFO = 24] = "FreqVibLFO", e[e.DelayModEnv = 25] = "DelayModEnv", e[e.AttackModEnv = 26] = "AttackModEnv", e[e.HoldModEnv = 27] = "HoldModEnv", e[e.DecayModEnv = 28] = "DecayModEnv", e[e.SustainModEnv = 29] = "SustainModEnv", e[e.ReleaseModEnv = 30] = "ReleaseModEnv", e[e.KeyNumToModEnvHold = 31] = "KeyNumToModEnvHold", e[e.KeyNumToModEnvDecay = 32] = "KeyNumToModEnvDecay", e[e.DelayVolEnv = 33] = "DelayVolEnv", e[e.AttackVolEnv = 34] = "AttackVolEnv", e[e.HoldVolEnv = 35] = "HoldVolEnv", e[e.DecayVolEnv = 36] = "DecayVolEnv", e[e.SustainVolEnv = 37] = "SustainVolEnv", e[e.ReleaseVolEnv = 38] = "ReleaseVolEnv", e[e.KeyNumToVolEnvHold = 39] = "KeyNumToVolEnvHold", e[e.KeyNumToVolEnvDecay = 40] = "KeyNumToVolEnvDecay", e[e.Instrument = 41] = "Instrument", e[e.Reserved1 = 42] = "Reserved1", e[e.KeyRange = 43] = "KeyRange", e[e.VelRange = 44] = "VelRange", e[e.StartLoopAddrsCoarseOffset = 45] = "StartLoopAddrsCoarseOffset", e[e.KeyNum = 46] = "KeyNum", e[e.Velocity = 47] = "Velocity", e[e.InitialAttenuation = 48] = "InitialAttenuation", e[e.Reserved2 = 49] = "Reserved2", e[e.EndLoopAddrsCoarseOffset = 50] = "EndLoopAddrsCoarseOffset", e[e.CoarseTune = 51] = "CoarseTune", e[e.FineTune = 52] = "FineTune", e[e.SampleId = 53] = "SampleId", e[e.SampleModes = 54] = "SampleModes", e[e.Reserved3 = 55] = "Reserved3", e[e.ScaleTuning = 56] = "ScaleTuning", e[e.ExclusiveClass = 57] = "ExclusiveClass", e[e.OverridingRootKey = 58] = "OverridingRootKey", e[e.Unused5 = 59] = "Unused5", e[e.EndOper = 60] = "EndOper";
+          }(i || (i = {}));
+          var t = (r(f = {}, i.StartAddrsOffset, 0), r(f, i.EndAddrsOffset, 0), r(f, i.StartLoopAddrsOffset, 0), r(f, i.EndLoopAddrsOffset, 0), r(f, i.StartAddrsCoarseOffset, 0), r(f, i.ModLFOToPitch, 0), r(f, i.VibLFOToPitch, 0), r(f, i.ModEnvToPitch, 0), r(f, i.InitialFilterFc, 13500), r(f, i.InitialFilterQ, 0), r(f, i.ModLFOToFilterFc, 0), r(f, i.ModEnvToFilterFc, 0), r(f, i.EndAddrsCoarseOffset, 0), r(f, i.ModLFOToVolume, 0), r(f, i.ChorusEffectsSend, 0), r(f, i.ReverbEffectsSend, 0), r(f, i.Pan, 0), r(f, i.DelayModLFO, -12e3), r(f, i.FreqModLFO, 0), r(f, i.DelayVibLFO, -12e3), r(f, i.FreqVibLFO, 0), r(f, i.DelayModEnv, -12e3), r(f, i.AttackModEnv, -12e3), r(f, i.HoldModEnv, -12e3), r(f, i.DecayModEnv, -12e3), r(f, i.SustainModEnv, 0), r(f, i.ReleaseModEnv, -12e3), r(f, i.KeyNumToModEnvHold, 0), r(f, i.KeyNumToModEnvDecay, 0), r(f, i.DelayVolEnv, -12e3), r(f, i.AttackVolEnv, -12e3), r(f, i.HoldVolEnv, -12e3), r(f, i.DecayVolEnv, -12e3), r(f, i.SustainVolEnv, 0), r(f, i.ReleaseVolEnv, -12e3), r(f, i.KeyNumToVolEnvHold, 0), r(f, i.KeyNumToVolEnvDecay, 0), r(f, i.StartLoopAddrsCoarseOffset, 0), r(f, i.KeyNum, -1), r(f, i.Velocity, -1), r(f, i.InitialAttenuation, 0), r(f, i.EndLoopAddrsCoarseOffset, 0), r(f, i.CoarseTune, 0), r(f, i.FineTune, 0), r(f, i.SampleModes, 0), r(f, i.ScaleTuning, 100), r(f, i.ExclusiveClass, 0), r(f, i.OverridingRootKey, -1), f);
         }
       ), "./src/types/index.ts": (
         /*!****************************!*\
           !*** ./src/types/index.ts ***!
           \****************************/
         /*! no static exports found */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./bank */
             "./src/types/bank.ts"
           );
-          for (var s in f) s !== "default" && function(u) {
-            e.d(l, u, function() {
+          for (var i in f) i !== "default" && function(u) {
+            _.d(s, u, function() {
               return f[u];
             });
-          }(s);
-          var n = e(
+          }(i);
+          var r = _(
             /*! ./generator */
             "./src/types/generator.ts"
           );
-          e.d(l, "GeneratorType", function() {
-            return n.GeneratorType;
-          }), e.d(l, "DEFAULT_GENERATOR_VALUES", function() {
-            return n.DEFAULT_GENERATOR_VALUES;
+          _.d(s, "GeneratorType", function() {
+            return r.GeneratorType;
+          }), _.d(s, "DEFAULT_GENERATOR_VALUES", function() {
+            return r.DEFAULT_GENERATOR_VALUES;
           });
-          var t = e(
+          var t = _(
             /*! ./instrument */
             "./src/types/instrument.ts"
           );
-          for (var s in t) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
+          for (var i in t) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
               return t[o];
             });
-          }(s);
-          var i = e(
+          }(i);
+          var e = _(
             /*! ./key */
             "./src/types/key.ts"
           );
-          for (var s in i) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
-              return i[o];
+          for (var i in e) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
+              return e[o];
             });
-          }(s);
-          var p = e(
+          }(i);
+          var c = _(
             /*! ./metaData */
             "./src/types/metaData.ts"
           );
-          for (var s in p) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
-              return p[o];
+          for (var i in c) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
+              return c[o];
             });
-          }(s);
-          var h = e(
+          }(i);
+          var h = _(
             /*! ./modulator */
             "./src/types/modulator.ts"
           );
-          e.d(l, "ControllerType", function() {
+          _.d(s, "ControllerType", function() {
             return h.ControllerType;
-          }), e.d(l, "ControllerPolarity", function() {
+          }), _.d(s, "ControllerPolarity", function() {
             return h.ControllerPolarity;
-          }), e.d(l, "ControllerDirection", function() {
+          }), _.d(s, "ControllerDirection", function() {
             return h.ControllerDirection;
-          }), e.d(l, "ControllerPalette", function() {
+          }), _.d(s, "ControllerPalette", function() {
             return h.ControllerPalette;
-          }), e.d(l, "Controller", function() {
+          }), _.d(s, "Controller", function() {
             return h.Controller;
-          }), e.d(l, "TransformType", function() {
+          }), _.d(s, "TransformType", function() {
             return h.TransformType;
-          }), e.d(l, "DEFAULT_INSTRUMENT_MODULATORS", function() {
+          }), _.d(s, "DEFAULT_INSTRUMENT_MODULATORS", function() {
             return h.DEFAULT_INSTRUMENT_MODULATORS;
           });
-          var S = e(
+          var C = _(
             /*! ./preset */
             "./src/types/preset.ts"
           );
-          for (var s in S) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
-              return S[o];
+          for (var i in C) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
+              return C[o];
             });
-          }(s);
-          var r = e(
+          }(i);
+          var l = _(
             /*! ./presetData */
             "./src/types/presetData.ts"
           );
-          for (var s in r) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
-              return r[o];
+          for (var i in l) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
+              return l[o];
             });
-          }(s);
-          var d = e(
+          }(i);
+          var G = _(
             /*! ./sample */
             "./src/types/sample.ts"
           );
-          e.d(l, "SampleType", function() {
-            return d.SampleType;
+          _.d(s, "SampleType", function() {
+            return G.SampleType;
           });
-          var a = e(
+          var a = _(
             /*! ./zone */
             "./src/types/zone.ts"
           );
-          for (var s in a) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "SampleType", "default"].indexOf(s) < 0 && function(o) {
-            e.d(l, o, function() {
+          for (var i in a) ["GeneratorType", "DEFAULT_GENERATOR_VALUES", "ControllerType", "ControllerPolarity", "ControllerDirection", "ControllerPalette", "Controller", "TransformType", "DEFAULT_INSTRUMENT_MODULATORS", "SampleType", "default"].indexOf(i) < 0 && function(o) {
+            _.d(s, o, function() {
               return a[o];
             });
-          }(s);
+          }(i);
         }
       ), "./src/types/instrument.ts": (
         /*!*********************************!*\
           !*** ./src/types/instrument.ts ***!
           \*********************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/key.ts": (
         /*!**************************!*\
           !*** ./src/types/key.ts ***!
           \**************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/metaData.ts": (
         /*!*******************************!*\
           !*** ./src/types/metaData.ts ***!
           \*******************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/modulator.ts": (
         /*!********************************!*\
           !*** ./src/types/modulator.ts ***!
           \********************************/
         /*! exports provided: ControllerType, ControllerPolarity, ControllerDirection, ControllerPalette, Controller, TransformType, DEFAULT_INSTRUMENT_MODULATORS */
-        function(c, l, e) {
-          e.r(l), e.d(l, "ControllerType", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "ControllerType", function() {
             return f;
-          }), e.d(l, "ControllerPolarity", function() {
-            return s;
-          }), e.d(l, "ControllerDirection", function() {
-            return n;
-          }), e.d(l, "ControllerPalette", function() {
-            return t;
-          }), e.d(l, "Controller", function() {
+          }), _.d(s, "ControllerPolarity", function() {
             return i;
-          }), e.d(l, "TransformType", function() {
-            return p;
-          }), e.d(l, "DEFAULT_INSTRUMENT_MODULATORS", function() {
-            return S;
+          }), _.d(s, "ControllerDirection", function() {
+            return r;
+          }), _.d(s, "ControllerPalette", function() {
+            return t;
+          }), _.d(s, "Controller", function() {
+            return e;
+          }), _.d(s, "TransformType", function() {
+            return c;
+          }), _.d(s, "DEFAULT_INSTRUMENT_MODULATORS", function() {
+            return C;
           });
-          var f, s, n, t, i, p, h = e(
+          var f, i, r, t, e, c, h = _(
             /*! ./generator */
             "./src/types/generator.ts"
           );
-          (function(r) {
-            r[r.Linear = 0] = "Linear", r[r.Concave = 1] = "Concave", r[r.Convex = 2] = "Convex", r[r.Switch = 3] = "Switch";
-          })(f || (f = {})), function(r) {
-            r[r.Unipolar = 0] = "Unipolar", r[r.Bipolar = 1] = "Bipolar";
-          }(s || (s = {})), function(r) {
-            r[r.Increasing = 0] = "Increasing", r[r.Decreasing = 1] = "Decreasing";
-          }(n || (n = {})), function(r) {
-            r[r.GeneralController = 0] = "GeneralController", r[r.MidiController = 1] = "MidiController";
-          }(t || (t = {})), function(r) {
-            r[r.NoController = 0] = "NoController", r[r.NoteOnVelocity = 2] = "NoteOnVelocity", r[r.NoteOnKeyNumber = 3] = "NoteOnKeyNumber", r[r.PolyPressure = 10] = "PolyPressure", r[r.ChannelPressure = 13] = "ChannelPressure", r[r.PitchWheel = 14] = "PitchWheel", r[r.PitchWheelSensitivity = 16] = "PitchWheelSensitivity", r[r.Link = 127] = "Link";
-          }(i || (i = {})), function(r) {
-            r[r.Linear = 0] = "Linear", r[r.Absolute = 2] = "Absolute";
-          }(p || (p = {}));
-          var S = [{ id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: s.Unipolar, direction: n.Decreasing, palette: t.GeneralController, index: i.NoteOnVelocity }, value: 960, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.InitialFilterFc, source: { type: f.Linear, polarity: s.Unipolar, direction: n.Decreasing, palette: t.GeneralController, index: i.NoteOnVelocity }, value: -2400, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.VibLFOToPitch, source: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.ChannelPressure }, value: 50, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.VibLFOToPitch, source: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.MidiController, index: 1 }, value: 50, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: s.Unipolar, direction: n.Decreasing, palette: t.MidiController, index: 7 }, value: 960, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Linear, polarity: s.Bipolar, direction: n.Increasing, palette: t.MidiController, index: 10 }, value: 1e3, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: s.Unipolar, direction: n.Decreasing, palette: t.MidiController, index: 11 }, value: 960, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.ReverbEffectsSend, source: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.MidiController, index: 91 }, value: 200, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.ChorusEffectsSend, source: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.MidiController, index: 93 }, value: 200, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.NoController }, transform: p.Linear }, { id: h.GeneratorType.CoarseTune, source: { type: f.Linear, polarity: s.Bipolar, direction: n.Increasing, palette: t.GeneralController, index: i.PitchWheel }, value: 12700, valueSource: { type: f.Linear, polarity: s.Unipolar, direction: n.Increasing, palette: t.GeneralController, index: i.PitchWheelSensitivity }, transform: p.Linear }];
+          (function(l) {
+            l[l.Linear = 0] = "Linear", l[l.Concave = 1] = "Concave", l[l.Convex = 2] = "Convex", l[l.Switch = 3] = "Switch";
+          })(f || (f = {})), function(l) {
+            l[l.Unipolar = 0] = "Unipolar", l[l.Bipolar = 1] = "Bipolar";
+          }(i || (i = {})), function(l) {
+            l[l.Increasing = 0] = "Increasing", l[l.Decreasing = 1] = "Decreasing";
+          }(r || (r = {})), function(l) {
+            l[l.GeneralController = 0] = "GeneralController", l[l.MidiController = 1] = "MidiController";
+          }(t || (t = {})), function(l) {
+            l[l.NoController = 0] = "NoController", l[l.NoteOnVelocity = 2] = "NoteOnVelocity", l[l.NoteOnKeyNumber = 3] = "NoteOnKeyNumber", l[l.PolyPressure = 10] = "PolyPressure", l[l.ChannelPressure = 13] = "ChannelPressure", l[l.PitchWheel = 14] = "PitchWheel", l[l.PitchWheelSensitivity = 16] = "PitchWheelSensitivity", l[l.Link = 127] = "Link";
+          }(e || (e = {})), function(l) {
+            l[l.Linear = 0] = "Linear", l[l.Absolute = 2] = "Absolute";
+          }(c || (c = {}));
+          var C = [{ id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: i.Unipolar, direction: r.Decreasing, palette: t.GeneralController, index: e.NoteOnVelocity }, value: 960, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.InitialFilterFc, source: { type: f.Linear, polarity: i.Unipolar, direction: r.Decreasing, palette: t.GeneralController, index: e.NoteOnVelocity }, value: -2400, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.VibLFOToPitch, source: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.ChannelPressure }, value: 50, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.VibLFOToPitch, source: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.MidiController, index: 1 }, value: 50, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: i.Unipolar, direction: r.Decreasing, palette: t.MidiController, index: 7 }, value: 960, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Linear, polarity: i.Bipolar, direction: r.Increasing, palette: t.MidiController, index: 10 }, value: 1e3, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.InitialAttenuation, source: { type: f.Concave, polarity: i.Unipolar, direction: r.Decreasing, palette: t.MidiController, index: 11 }, value: 960, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.ReverbEffectsSend, source: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.MidiController, index: 91 }, value: 200, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.ChorusEffectsSend, source: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.MidiController, index: 93 }, value: 200, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.NoController }, transform: c.Linear }, { id: h.GeneratorType.CoarseTune, source: { type: f.Linear, polarity: i.Bipolar, direction: r.Increasing, palette: t.GeneralController, index: e.PitchWheel }, value: 12700, valueSource: { type: f.Linear, polarity: i.Unipolar, direction: r.Increasing, palette: t.GeneralController, index: e.PitchWheelSensitivity }, transform: c.Linear }];
         }
       ), "./src/types/preset.ts": (
         /*!*****************************!*\
           !*** ./src/types/preset.ts ***!
           \*****************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/presetData.ts": (
         /*!*********************************!*\
           !*** ./src/types/presetData.ts ***!
           \*********************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/types/sample.ts": (
         /*!*****************************!*\
           !*** ./src/types/sample.ts ***!
           \*****************************/
         /*! exports provided: SampleType */
-        function(c, l, e) {
+        function(d, s, _) {
           var f;
-          e.r(l), e.d(l, "SampleType", function() {
+          _.r(s), _.d(s, "SampleType", function() {
             return f;
-          }), function(s) {
-            s[s.EOS = 0] = "EOS", s[s.Mono = 1] = "Mono", s[s.Right = 2] = "Right", s[s.Left = 4] = "Left", s[s.Linked = 8] = "Linked", s[s.RomMono = 32769] = "RomMono", s[s.RomRight = 32770] = "RomRight", s[s.RomLeft = 32772] = "RomLeft", s[s.RomLinked = 32776] = "RomLinked";
+          }), function(i) {
+            i[i.EOS = 0] = "EOS", i[i.Mono = 1] = "Mono", i[i.Right = 2] = "Right", i[i.Left = 4] = "Left", i[i.Linked = 8] = "Linked", i[i.RomMono = 32769] = "RomMono", i[i.RomRight = 32770] = "RomRight", i[i.RomLeft = 32772] = "RomLeft", i[i.RomLinked = 32776] = "RomLinked";
           }(f || (f = {}));
         }
       ), "./src/types/zone.ts": (
@@ -5024,19 +5023,19 @@ function requireSoundFont2() {
           !*** ./src/types/zone.ts ***!
           \***************************/
         /*! no static exports found */
-        function(c, l) {
+        function(d, s) {
         }
       ), "./src/utils/buffer.ts": (
         /*!*****************************!*\
           !*** ./src/utils/buffer.ts ***!
           \*****************************/
         /*! exports provided: getStringFromBuffer */
-        function(c, l, e) {
-          e.r(l), e.d(l, "getStringFromBuffer", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "getStringFromBuffer", function() {
             return f;
           });
-          var f = function(s) {
-            return new TextDecoder("utf8").decode(s).split(/\0/)[0].trim();
+          var f = function(i) {
+            return new TextDecoder("utf8").decode(i).split(/\0/)[0].trim();
           };
         }
       ), "./src/utils/index.ts": (
@@ -5044,21 +5043,21 @@ function requireSoundFont2() {
           !*** ./src/utils/index.ts ***!
           \****************************/
         /*! exports provided: getStringFromBuffer, memoize */
-        function(c, l, e) {
-          e.r(l);
-          var f = e(
+        function(d, s, _) {
+          _.r(s);
+          var f = _(
             /*! ./buffer */
             "./src/utils/buffer.ts"
           );
-          e.d(l, "getStringFromBuffer", function() {
+          _.d(s, "getStringFromBuffer", function() {
             return f.getStringFromBuffer;
           });
-          var s = e(
+          var i = _(
             /*! ./memoize */
             "./src/utils/memoize.ts"
           );
-          e.d(l, "memoize", function() {
-            return s.memoize;
+          _.d(s, "memoize", function() {
+            return i.memoize;
           });
         }
       ), "./src/utils/memoize.ts": (
@@ -5066,40 +5065,40 @@ function requireSoundFont2() {
           !*** ./src/utils/memoize.ts ***!
           \******************************/
         /*! exports provided: memoize */
-        function(c, l, e) {
-          e.r(l), e.d(l, "memoize", function() {
+        function(d, s, _) {
+          _.r(s), _.d(s, "memoize", function() {
             return f;
           });
-          var f = function(s) {
-            var n = {};
+          var f = function(i) {
+            var r = {};
             return function() {
-              for (var t = arguments.length, i = new Array(t), p = 0; p < t; p++) i[p] = arguments[p];
-              var h = JSON.stringify(i);
-              if (h in n) return n[h];
-              var S = s.apply(void 0, i);
-              return n[h] = S, S;
+              for (var t = arguments.length, e = new Array(t), c = 0; c < t; c++) e[c] = arguments[c];
+              var h = JSON.stringify(e);
+              if (h in r) return r[h];
+              var C = i.apply(void 0, e);
+              return r[h] = C, C;
             };
           };
         }
       ) });
     });
-  }(SoundFont2)), SoundFont2.exports;
+  }(V)), V.exports;
 }
-var SoundFont2Exports = requireSoundFont2();
-const m = (v) => Math.pow(2, v / 1200), Q = (v) => v / 1e3, G = (v, F) => {
-  const c = Math.pow(10, F);
-  return Math.round(v * c) / c;
+var x = S_();
+const k = (p) => Math.pow(2, p / 1200), v_ = (p) => p / 1e3, B = (p, v) => {
+  const d = Math.pow(10, v);
+  return Math.round(p * d) / d;
 };
-typeof AudioParam < "u" && (AudioParam.prototype.dahdsr = function(v, F, c, l, e, f, s, n, t) {
-  e = Math.max(G(e, 4), 1e-3), s = Math.max(G(s, 4), 1e-3), t = G(t, 4), F = Math.max(F, 1e-3);
-  let i = v;
-  return this.setValueAtTime(F, i), this.setValueAtTime(F, i += l), this.exponentialRampToValueAtTime(c, i += e), this.setValueAtTime(c, i += f), this.exponentialRampToValueAtTime(Math.max(n * c, 1e-3), i += s), (p, h) => {
-    this.cancelAndHoldAtTime(p);
-    const S = Math.max(h ?? F, 1e-3);
-    this.exponentialRampToValueAtTime(S, p + t);
+typeof AudioParam < "u" && (AudioParam.prototype.dahdsr = function(p, v, d, s, _, f, i, r, t) {
+  _ = Math.max(B(_, 4), 1e-3), i = Math.max(B(i, 4), 1e-3), t = B(t, 4), v = Math.max(v, 1e-3);
+  let e = p;
+  return this.setValueAtTime(v, e), this.setValueAtTime(v, e += s), this.exponentialRampToValueAtTime(d, e += _), this.setValueAtTime(d, e += f), this.exponentialRampToValueAtTime(Math.max(r * d, 1e-3), e += i), (c, h) => {
+    this.cancelAndHoldAtTime(c);
+    const C = Math.max(h ?? v, 1e-3);
+    this.exponentialRampToValueAtTime(C, c + t);
   };
 });
-const T = {
+const q = {
   0: "startAddrOffset",
   1: "endAddrOffset",
   2: "startloopAddrsOffset",
@@ -5163,127 +5162,127 @@ const T = {
   60: "endOper"
 };
 Object.fromEntries(
-  Object.entries(SoundFont2Exports.DEFAULT_GENERATOR_VALUES).map(([v, F]) => [T[v], F])
+  Object.entries(x.DEFAULT_GENERATOR_VALUES).map(([p, v]) => [q[p], v])
 );
-const D = (v, F, c, l, e) => {
-  var f, s, n, t, i, p, h;
-  const S = SoundFont2Exports.DEFAULT_GENERATOR_VALUES[v];
-  if (typeof S != "number")
-    throw new Error(`no default value found for generator with index ${v}`);
-  const r = F.generators[v], d = (s = (f = c.globalZone) == null ? void 0 : f.generators) == null ? void 0 : s[v], a = (n = l?.generators) == null ? void 0 : n[v], u = (i = (t = e.globalZone) == null ? void 0 : t.generators) == null ? void 0 : i[v], o = r && "value" in r ? r.value : void 0, g = d && "value" in d ? d.value : void 0, R = a && "value" in a ? a.value : void 0, U = u && "value" in u ? u.value : void 0, L = (p = o ?? g) != null ? p : S, A = (h = R ?? U) != null ? h : 0;
-  return L + A;
-}, J = (v) => SoundFont2Exports.DEFAULT_GENERATOR_VALUES[v] !== void 0, W = (v, F, c) => {
-  var l, e, f, s;
+const R_ = (p, v, d, s, _) => {
+  var f, i, r, t, e, c, h;
+  const C = x.DEFAULT_GENERATOR_VALUES[p];
+  if (typeof C != "number")
+    throw new Error(`no default value found for generator with index ${p}`);
+  const l = v.generators[p], G = (i = (f = d.globalZone) == null ? void 0 : f.generators) == null ? void 0 : i[p], a = (r = s?.generators) == null ? void 0 : r[p], u = (e = (t = _.globalZone) == null ? void 0 : t.generators) == null ? void 0 : e[p], o = l && "value" in l ? l.value : void 0, S = G && "value" in G ? G.value : void 0, R = a && "value" in a ? a.value : void 0, g = u && "value" in u ? u.value : void 0, F = (c = o ?? S) != null ? c : C, U = (h = R ?? g) != null ? h : 0;
+  return F + U;
+}, g_ = (p) => x.DEFAULT_GENERATOR_VALUES[p] !== void 0, F_ = (p, v, d) => {
+  var s, _, f, i;
   return Object.fromEntries(
     Array.from(
       new Set(
         [
-          Object.keys((e = (l = c.globalZone) == null ? void 0 : l.generators) != null ? e : {}),
-          Object.keys(F.generators),
-          Object.keys((s = (f = F.instrument.globalZone) == null ? void 0 : f.generators) != null ? s : {}),
-          Object.keys(v.generators)
+          Object.keys((_ = (s = d.globalZone) == null ? void 0 : s.generators) != null ? _ : {}),
+          Object.keys(v.generators),
+          Object.keys((i = (f = v.instrument.globalZone) == null ? void 0 : f.generators) != null ? i : {}),
+          Object.keys(p.generators)
         ].flat()
       )
-    ).filter(J).map((n) => [T[n], D(parseInt(n), v, F.instrument, F, c)])
+    ).filter(g_).map((r) => [q[r], R_(parseInt(r), p, v.instrument, v, d)])
   );
 };
-async function ae(v) {
-  const F = await fetch(v).then((l) => l.arrayBuffer()), c = new Uint8Array(F);
-  return new SoundFont2Exports.SoundFont2(c);
+async function U_(p) {
+  const v = await fetch(p).then((s) => s.arrayBuffer()), d = new Uint8Array(v);
+  return new x.SoundFont2(d);
 }
-function X(v, F, c) {
-  let { time: l = v.currentTime } = c;
+function L_(p, v, d) {
+  let { time: s = p.currentTime } = d;
   const {
-    midi: e,
+    midi: _,
     start: f,
-    velocity: s = 0.3,
-    startLoop: n,
+    velocity: i = 0.3,
+    startLoop: r,
     endLoop: t,
-    sampleRate: i,
-    originalPitch: p,
+    sampleRate: e,
+    originalPitch: c,
     pitchCorrection: h,
-    type: S,
-    sampleModes: r = 0,
-    overridingRootKey: d,
+    type: C,
+    sampleModes: l = 0,
+    overridingRootKey: G,
     fineTune: a = 0,
     startloopAddrsOffset: u = 0,
     startloopAddrsCoarseOffset: o = 0,
-    endloopAddrsOffset: g = 0,
+    endloopAddrsOffset: S = 0,
     endloopAddrsCoarseOffset: R = 0,
-    delayVolEnv: U = -12e3,
-    attackVolEnv: L = -12e3,
-    holdVolEnv: A = -12e3,
-    decayVolEnv: b = -12e3,
-    sustainVolEnv: y = 0,
-    releaseVolEnv: M = -12e3,
-    pan: k = 0,
-    ...E
-  } = c, P = 100 * (d !== void 0 && d !== -1 ? d : p) + h - a, O = e * 100 - P, I = 1 * Math.pow(2, O / 1200);
-  F.playbackRate.value = I;
-  const N = n + u + o * 32768, w = t + g + R * 32768;
-  w > N && r === 1 ? (F.loopStart = N / i, F.loopEnd = w / i, F.loop = !0) : r === 3 && console.warn("unimplemented sampleMode 3 (play till end on note off)"), Object.keys(E).filter(
-    (V) => !["name", "instrument", "keyRange", "sampleID", "end"].includes(V)
+    delayVolEnv: g = -12e3,
+    attackVolEnv: F = -12e3,
+    holdVolEnv: U = -12e3,
+    decayVolEnv: m = -12e3,
+    sustainVolEnv: A = 0,
+    releaseVolEnv: L = -12e3,
+    pan: y = 0,
+    ...M
+  } = d, b = 100 * (G !== void 0 && G !== -1 ? G : c) + h - a, J = _ * 100 - b, T = 1 * Math.pow(2, J / 1200);
+  v.playbackRate.value = T;
+  const E = r + u + o * 32768, O = t + S + R * 32768;
+  O > E && l === 1 ? (v.loopStart = E / e, v.loopEnd = O / e, v.loop = !0) : l === 3 && console.warn("unimplemented sampleMode 3 (play till end on note off)"), Object.keys(M).filter(
+    (P) => !["name", "instrument", "keyRange", "sampleID", "end"].includes(P)
   ).length;
-  const B = v.createGain(), j = [
-    l,
-    0,
+  const D = p.createGain(), X = [
     s,
-    m(U),
-    m(L),
-    m(A),
-    m(b),
-    y >= 960 ? 0 : 1 - Q(y),
-    m(M)
-  ], Z = B.gain.dahdsr(...j), H = v.createStereoPanner();
-  return H.pan.value = k / 1e3, B.connect(H), F.connect(B), H.connect(v.destination), F.start(l), (V = v.currentTime) => {
-    F.stop(V + m(M)), Z(V);
+    0,
+    i,
+    k(g),
+    k(F),
+    k(U),
+    k(m),
+    A >= 960 ? 0 : 1 - v_(A),
+    k(L)
+  ], $ = D.gain.dahdsr(...X), N = p.createStereoPanner();
+  return N.pan.value = y / 1e3, D.connect(N), v.connect(D), N.connect(p.destination), v.start(s), (P = p.currentTime) => {
+    v.stop(P + k(L)), $(P);
   };
 }
-function Y(v, F, c = {}) {
-  const { header: l, data: e } = F, f = new Float32Array(e.length);
-  for (let t = 0; t < e.length; t++)
-    f[t] = e[t] / 32768;
-  const s = v.createBuffer(1, f.length, l.sampleRate);
-  s.getChannelData(0).set(f);
-  const n = v.createBufferSource();
-  return n.buffer = s, c = { ...l, ...c }, X(v, n, c);
+function A_(p, v, d = {}) {
+  const { header: s, data: _ } = v, f = new Float32Array(_.length);
+  for (let t = 0; t < _.length; t++)
+    f[t] = _[t] / 32768;
+  const i = p.createBuffer(1, f.length, s.sampleRate);
+  i.getChannelData(0).set(f);
+  const r = p.createBufferSource();
+  return r.buffer = i, d = { ...s, ...d }, L_(p, r, d);
 }
-const C = (v, F) => !v.keyRange || v.keyRange.lo <= F && F <= v.keyRange.hi, x = (v, F) => v.zones.filter((c) => C(c, F) && c.instrument).map((c) => c.instrument.zones.filter((l) => C(l, F)).map((l) => {
-  const e = W(l, c, v);
+const Z = (p, v) => !p.keyRange || p.keyRange.lo <= v && v <= p.keyRange.hi, M_ = (p, v) => p.zones.filter((d) => Z(d, v) && d.instrument).map((d) => d.instrument.zones.filter((s) => Z(s, v)).map((s) => {
+  const _ = F_(s, d, p);
   return {
-    ...l,
-    mergedGenerators: e
+    ...s,
+    mergedGenerators: _
   };
-})).flat(), ce = (v, F, c, l = v.currentTime) => {
-  const e = x(F, c).map(
-    (f) => Y(v, f.sample, {
+})).flat(), m_ = (p, v, d, s = p.currentTime) => {
+  const _ = M_(v, d).map(
+    (f) => A_(p, f.sample, {
       ...f.mergedGenerators,
-      midi: c,
-      time: l
+      midi: d,
+      time: s
     })
   );
-  return (f = v.currentTime) => {
-    e.forEach((s) => s(f));
+  return (f = p.currentTime) => {
+    _.forEach((i) => i(f));
   };
 };
-Pattern.prototype.soundfont = function(v, F = 0) {
-  return this.onTrigger((c, l, e, f) => {
-    const s = getAudioContext(), n = getPlayableNoteValue(c), t = v.presets[F % v.presets.length], i = f, p = [s, t, noteToMidi(n), i];
-    ce(...p)(i + c.duration);
+n_.prototype.soundfont = function(p, v = 0) {
+  return this.onSchedule((d, s) => {
+    const _ = z(), f = t_(d), i = p.presets[v % p.presets.length], r = s, t = [_, i, K(f), r];
+    m_(...t)(r + d.duration);
   });
 };
-const soundfontCache = /* @__PURE__ */ new Map();
-function loadSoundfont(v) {
-  if (soundfontCache.get(v))
-    return soundfontCache.get(v);
-  const F = ae(v);
-  return soundfontCache.set(v, F), F;
+const H = /* @__PURE__ */ new Map();
+function T_(p) {
+  if (H.get(p))
+    return H.get(p);
+  const v = U_(p);
+  return H.set(p, v), v;
 }
 export {
-  getFontBufferSource,
-  loadSoundfont,
-  registerSoundfonts,
-  setSoundfontUrl,
-  list as soundfontList,
-  ce as startPresetNote
+  G_ as getFontBufferSource,
+  T_ as loadSoundfont,
+  E_ as registerSoundfonts,
+  J_ as setSoundfontUrl,
+  b_ as soundfontList,
+  m_ as startPresetNote
 };
