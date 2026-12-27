@@ -51,8 +51,8 @@ jobs:
           delete-branch: true
           title: Update Strudel to ${{ steps.strudel.outputs.latest }}
           commit-message: Update Strudel (@strudel/repl) to ${{ steps.strudel.outputs.latest }}
-          author: pxlpshr <pshr.art@gmail.com>
-          committer: pxlpshr <pshr.art@gmail.com>
+          author: pxlpshr <185265823+pxl-pshr@users.noreply.github.com>
+          committer: pxlpshr <185265823+pxl-pshr@users.noreply.github.com>
           body-path: ${{ runner.temp }}/body.md
           add-paths: |
             vendor/strudel-repl
